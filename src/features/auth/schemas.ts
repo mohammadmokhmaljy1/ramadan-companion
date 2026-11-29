@@ -34,3 +34,15 @@ export const registerSchema = () =>
     });
 
 export type RegisterFormValues = z.infer<ReturnType<typeof registerSchema>>;
+export const loginSchema = () =>
+  z.object({
+    email: z
+      .string()
+      .trim()
+      .min(1, i18n.t('auth.validation.emailRequired'))
+      .email(i18n.t('auth.validation.emailInvalid')),
+
+    password: z.string().min(1, i18n.t('auth.validation.passwordRequired')),
+  });
+
+export type LoginFormValues = z.infer<ReturnType<typeof loginSchema>>;

@@ -8,7 +8,8 @@
     "english": "English",
     "loading": "Loading...",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "logout": "Logout"
   },
   "auth": {
     "login": "Login",
@@ -22,6 +23,8 @@
     "hidePassword": "Hide password",
     "registerSubtitle": "Create your account and start your journey with us",
     "registering": "Creating account...",
+    "loginSubtitle": "Sign in to track your worship and daily activities wherever you are.",
+    "sessionExpired": "Your session ended, please log in again.",
     "validation": {
       "fullNameRequired": "Full name is required.",
       "fullNameMin": "Name must be at least 2 characters.",
@@ -82,6 +85,7 @@
     "seasonHasData": "This season cannot be modified because it has associated data.",
     "prayerTimesUnavailable": "Unable to retrieve prayer times.",
     "tooManyRequests": "Too many requests. Please try again later.",
+    "loginRateLimit": "Too many login attempts. Please wait a minute before trying again.",
     "conflict": "A conflict occurred while processing the request.",
     "pushNotConfigured": "Push notifications are not configured.",
     "internal": "A server error occurred. Please try again later.",

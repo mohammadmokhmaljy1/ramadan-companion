@@ -4,10 +4,14 @@ import AuthLayout from '@/app/layouts/AuthLayout';
 import AppLayout from '@/app/layouts/AppLayout';
 import AdminLayout from '@/app/layouts/AdminLayout';
 
+import RequireAdmin from '@/features/auth/guards/RequireAdmin';
+import RequireUser from '@/features/auth/guards/RequireUser';
+import RequireGuest from '@/features/auth/guards/RequireGuest';
+
 export const router = createBrowserRouter([
-  // Authentication Routes
+  // Guest Routes
   {
-    element: <AuthLayout />,
+    element: <RequireGuest />,
     children: [
       {
         path: '/login',
@@ -16,117 +20,137 @@ export const router = createBrowserRouter([
         }),
       },
       {
-        path: '/onboarding',
+        path: '/register',
         lazy: async () => ({
-          Component: (await import('@/app/pages/auth/OnboardingPage')).default,
+          Component: (await import('@/app/pages/auth/RegisterPage')).default,
         }),
       },
     ],
   },
 
-  // Register Route - Full Screen Layout
+  // Onboarding Route
   {
-    path: '/register',
-    lazy: async () => ({
-      Component: (await import('@/app/pages/auth/RegisterPage')).default,
-    }),
+    element: <RequireUser />,
+    children: [
+      {
+        element: <AuthLayout />,
+        children: [
+          {
+            path: '/onboarding',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/auth/OnboardingPage')).default,
+            }),
+          },
+        ],
+      },
+    ],
   },
 
   // Main Application Routes
   {
-    path: '/',
-    element: <AppLayout />,
+    element: <RequireUser />,
     children: [
       {
-        index: true,
-        lazy: async () => ({
-          Component: (await import('@/app/pages/main/HomePage')).default,
-        }),
-      },
-      {
-        path: 'prayer-times',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/main/PrayerTimesPage')).default,
-        }),
-      },
-      {
-        path: 'quran',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/main/QuranPage')).default,
-        }),
-      },
-      {
-        path: 'worship',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/main/WorshipPage')).default,
-        }),
-      },
-      {
-        path: 'goals',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/main/GoalsPage')).default,
-        }),
-      },
-      {
-        path: 'reports',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/main/ReportsPage')).default,
-        }),
-      },
-      {
-        path: 'settings',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/main/SettingsPage')).default,
-        }),
+        path: '/',
+        element: <AppLayout />,
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/app/pages/main/HomePage')).default,
+            }),
+          },
+          {
+            path: 'prayer-times',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/main/PrayerTimesPage')).default,
+            }),
+          },
+          {
+            path: 'quran',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/main/QuranPage')).default,
+            }),
+          },
+          {
+            path: 'worship',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/main/WorshipPage')).default,
+            }),
+          },
+          {
+            path: 'goals',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/main/GoalsPage')).default,
+            }),
+          },
+          {
+            path: 'reports',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/main/ReportsPage')).default,
+            }),
+          },
+          {
+            path: 'settings',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/main/SettingsPage')).default,
+            }),
+          },
+        ],
       },
     ],
   },
 
   // Admin Routes
   {
-    path: '/admin',
-    element: <AdminLayout />,
+    element: <RequireAdmin />,
     children: [
       {
-        index: true,
-        lazy: async () => ({
-          Component: (await import('@/app/pages/admin/AdminDashboardPage')).default,
-        }),
-      },
-      {
-        path: 'seasons',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/admin/AdminSeasonsPage')).default,
-        }),
-      },
-      {
-        path: 'duas',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/admin/AdminDuasPage')).default,
-        }),
-      },
-      {
-        path: 'users',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/admin/AdminUsersPage')).default,
-        }),
-      },
-      {
-        path: 'users/:id',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/admin/AdminUserDetailsPage')).default,
-        }),
-      },
-      {
-        path: 'reminders',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/admin/AdminRemindersPage')).default,
-        }),
+        path: '/admin',
+        element: <AdminLayout />,
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/app/pages/admin/AdminDashboardPage')).default,
+            }),
+          },
+          {
+            path: 'seasons',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/admin/AdminSeasonsPage')).default,
+            }),
+          },
+          {
+            path: 'duas',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/admin/AdminDuasPage')).default,
+            }),
+          },
+          {
+            path: 'users',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/admin/AdminUsersPage')).default,
+            }),
+          },
+          {
+            path: 'users/:id',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/admin/AdminUserDetailsPage')).default,
+            }),
+          },
+          {
+            path: 'reminders',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/admin/AdminRemindersPage')).default,
+            }),
+          },
+        ],
       },
     ],
   },
 
-  // Design playground (task 7)
+  // Design Playground
   {
     path: '/playground',
     lazy: async () => ({
