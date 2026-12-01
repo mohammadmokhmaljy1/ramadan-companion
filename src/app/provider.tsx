@@ -7,6 +7,9 @@ import { AuthProvider } from '@/features/auth/context/AuthProvider';
 import { queryClient } from '@/shared/api/query-client';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Toaster } from '@/shared/ui/sonner';
+import { AnimatePresence } from 'motion/react';
+import { useAuth } from '@/features/auth/context/useAuth';
+import SplashScreen from '@/shared/components/SplashScreen';
 
 class AppErrorBoundary extends Component<PropsWithChildren, { hasError: boolean }> {
   state = { hasError: false };
@@ -30,6 +33,31 @@ class AppErrorBoundary extends Component<PropsWithChildren, { hasError: boolean 
 
     return this.props.children;
   }
+}
+
+function AuthAwareApp({ children }: PropsWithChildren) {
+  const { status } = useAuth();
+  const [minimumTimeElapsed, setMinimumTimeElapsed] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setMinimumTimeElapsed(true);
+    }, 600);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
+
+  const showSplash = status === 'loading' || !minimumTimeElapsed;
+
+  return (
+    <>
+      {children}
+
+      <AnimatePresence>{showSplash && <SplashScreen key="app-splash" />}</AnimatePresence>
+    </>
+  );
 }
 
 export function AppProvider({ children }: PropsWithChildren) {
@@ -57,7 +85,9 @@ export function AppProvider({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <AppErrorBoundary>{children}</AppErrorBoundary>
+        <AppErrorBoundary>
+          <AuthAwareApp>{children}</AuthAwareApp>
+        </AppErrorBoundary>
       </AuthProvider>
 
       <Toaster dir={direction} position={position} />
