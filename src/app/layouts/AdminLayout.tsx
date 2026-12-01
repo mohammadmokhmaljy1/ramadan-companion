@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Menu } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
 
 import AdminNavigation from '@/app/components/AdminNavigation';
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher';
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from '@/shared/ui/sheet';
+import { useAuth } from '@/features/auth/context/useAuth';
 
 export default function AdminLayout() {
   const { t } = useTranslation();
+  const { logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -47,7 +49,20 @@ export default function AdminLayout() {
             </SheetContent>
           </Sheet>
 
-          <LanguageSwitcher />
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                void logout().catch(() => undefined);
+              }}
+              className="text-muted-foreground hover:bg-secondary hover:text-foreground flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors"
+            >
+              <LogOut size={18} />
+              <span>{t('common.logout')}</span>
+            </button>
+
+            <LanguageSwitcher />
+          </div>
         </header>
 
         <main className="min-w-0 flex-1 p-4 md:p-8">
