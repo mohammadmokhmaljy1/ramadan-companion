@@ -20,7 +20,7 @@ export const users: MockUser[] = [
     password: 'Test1234',
     role: 'USER',
     preferredLanguage: 'ar',
-    onboardingCompleted: true,
+    onboardingCompleted: false,
     createdAt: '2026-11-25T08:00:00.000Z',
     lastLoginAt: null,
   },
