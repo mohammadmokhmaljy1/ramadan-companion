@@ -6,7 +6,6 @@ import type { OnboardingFormValues } from '@/features/onboarding/components/Onbo
 
 export default function OnboardingLocationStep() {
   const { i18n } = useTranslation();
-
   const {
     register,
     formState: { errors },
@@ -15,24 +14,24 @@ export default function OnboardingLocationStep() {
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? true;
 
   return (
-    <section dir={isArabic ? 'rtl' : 'ltr'} className="flex flex-col gap-5">
-      <div className="space-y-1 text-start">
-        <h1 className="text-[23px] leading-[1.5] font-bold text-[#f4efe1]">
+    <section className="space-y-7" dir={isArabic ? 'rtl' : 'ltr'}>
+      <div className="space-y-2 text-start">
+        <h1 className="text-2xl font-bold text-[#f4efe1] sm:text-3xl">
           {isArabic ? 'أين تصوم هذا العام؟' : 'Where are you fasting this year?'}
         </h1>
 
-        <p className="text-[12px] leading-5 text-[#afc3ba]">
+        <p className="text-sm leading-6 text-[#afc3ba] sm:text-base">
           {isArabic
-            ? 'حدد بلدك ومدينتك لضبط إعدادات رمضان ومواقيت الصلاة.'
-            : 'Select your country and city to configure your Ramadan and prayer time settings.'}
+            ? 'اختر الدولة والمدينة لتخصيص تجربتك في رفيق رمضان.'
+            : 'Choose your country and city to personalize your Ramadan Companion experience.'}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <CountrySelect />
 
-        <div className="space-y-1.5">
-          <label htmlFor="city" className="block text-[12px] text-[#afc3ba]">
+        <div className="space-y-2">
+          <label htmlFor="city" className="block text-sm text-[#afc3ba]">
             {isArabic ? 'المدينة' : 'City'}
           </label>
 
@@ -42,14 +41,14 @@ export default function OnboardingLocationStep() {
             autoComplete="address-level2"
             placeholder={isArabic ? 'أدخل اسم المدينة' : 'Enter your city'}
             aria-invalid={Boolean(errors.city)}
-            className="h-[48px] w-full rounded-xl border border-[#21463c] bg-[#0c2520] px-4 text-[13px] text-[#f4efe1] placeholder:text-[#6f8c81] focus:border-[#367b65] focus:ring-1 focus:ring-[#367b65] focus:outline-none"
+            className="h-12 w-full rounded-xl border border-[#21463c] bg-[#0c2520] px-4 text-[#f4efe1] placeholder:text-[#6f8c81] focus:ring-2 focus:ring-[#6CC4A1] focus:outline-none"
             {...register('city', {
               required: isArabic ? 'المدينة مطلوبة' : 'City is required',
             })}
           />
 
           {errors.city?.message && (
-            <p role="alert" className="text-[11px] text-red-400">
+            <p role="alert" className="text-sm text-red-400">
               {String(errors.city.message)}
             </p>
           )}

@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 
+import AuthLayout from '@/app/layouts/AuthLayout';
 import AppLayout from '@/app/layouts/AppLayout';
 import AdminLayout from '@/app/layouts/AdminLayout';
 
@@ -27,32 +28,20 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // {
-  //   element: <RequireUser />,
-  //   children: [
-  //     {
-  //       element: <AuthLayout />,
-  //       children: [
-  //         {
-  //           path: '/onboarding',
-  //           lazy: async () => ({
-  //             Component: (await import('@/app/pages/auth/OnboardingPage')).default,
-  //           }),
-  //         },
-  //       ],
-  //     },
-  //   ],
-  // },
-
   // Onboarding Route
   {
     element: <RequireUser />,
     children: [
       {
-        path: '/onboarding',
-        lazy: async () => ({
-          Component: (await import('@/app/pages/auth/OnboardingPage')).default,
-        }),
+        element: <AuthLayout />,
+        children: [
+          {
+            path: '/onboarding',
+            lazy: async () => ({
+              Component: (await import('@/app/pages/auth/OnboardingPage')).default,
+            }),
+          },
+        ],
       },
     ],
   },
