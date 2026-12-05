@@ -98,6 +98,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }
 
+  function completeOnboarding() {
+    setUser((currentUser) =>
+      currentUser ? { ...currentUser, onboardingCompleted: true } : currentUser,
+    );
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -106,6 +112,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         login,
         logout,
         establishSession,
+        completeOnboarding,
       }}
     >
       {children}

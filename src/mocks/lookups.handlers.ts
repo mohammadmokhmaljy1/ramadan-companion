@@ -1,10 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
 
-import {
-  calculationMethods,
-  fastMissReasons,
-  reminderTypes,
-} from './db';
+import { calculationMethods, fastMissReasons, reminderTypes } from './db';
 import { ok } from './utils';
 
 export const lookupsHandlers = [

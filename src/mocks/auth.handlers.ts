@@ -2,6 +2,7 @@ import { delay, http, HttpResponse } from 'msw';
 
 import {
   clearMockRefreshSession,
+  getMockOnboardingStatus,
   hasRefreshCookie,
   refreshTokens,
   sessions,
@@ -50,7 +51,15 @@ export function getAuthenticatedUser(request: Request) {
     return undefined;
   }
 
-  return users.find((user) => user.id === userId);
+  const user = users.find((item) => item.id === userId);
+
+  if (!user) {
+    return undefined;
+  }
+
+  user.onboardingCompleted = getMockOnboardingStatus(user.id, user.onboardingCompleted);
+
+  return user;
 }
 
 function storeAccessToken(token: string, userId: number) {

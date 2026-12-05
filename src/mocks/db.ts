@@ -20,7 +20,7 @@ export const users: MockUser[] = [
     password: 'Test1234',
     role: 'USER',
     preferredLanguage: 'ar',
-    onboardingCompleted: true,
+    onboardingCompleted: false,
     createdAt: '2026-11-25T08:00:00.000Z',
     lastLoginAt: null,
   },
@@ -39,6 +39,50 @@ export const users: MockUser[] = [
 
 // Access Token -> User ID
 export const sessions = new Map<string, number>();
+const MOCK_ONBOARDING_STATUS_KEY = 'mock-onboarding-status';
+
+function readMockOnboardingStatus(): Map<number, boolean> {
+  if (typeof window === 'undefined') {
+    return new Map();
+  }
+
+  try {
+    const storedStatus = window.sessionStorage.getItem(MOCK_ONBOARDING_STATUS_KEY);
+
+    if (!storedStatus) {
+      return new Map();
+    }
+
+    const parsedStatus = JSON.parse(storedStatus) as Record<string, unknown>;
+
+    return new Map(
+      Object.entries(parsedStatus)
+        .filter(([, value]) => typeof value === 'boolean')
+        .map(([userId, value]) => [Number(userId), value as boolean]),
+    );
+  } catch {
+    return new Map();
+  }
+}
+
+const mockOnboardingStatus = readMockOnboardingStatus();
+
+export function getMockOnboardingStatus(userId: number, fallback: boolean) {
+  return mockOnboardingStatus.get(userId) ?? fallback;
+}
+
+export function setMockOnboardingStatus(userId: number, completed: boolean) {
+  mockOnboardingStatus.set(userId, completed);
+
+  try {
+    window.sessionStorage.setItem(
+      MOCK_ONBOARDING_STATUS_KEY,
+      JSON.stringify(Object.fromEntries(mockOnboardingStatus)),
+    );
+  } catch {
+    // Keep the mock status in memory if storage is unavailable.
+  }
+}
 
 // Restore the fake refresh session when MSW starts after a page reload.
 const MOCK_REFRESH_SESSION_KEY = 'mock-refresh-session';
