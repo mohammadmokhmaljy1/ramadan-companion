@@ -1,26 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Bell, CalendarDays, Check, Clock3, MapPin } from 'lucide-react';
+import { Check, Clock3, MapPin } from 'lucide-react';
 
 import { useAuth } from '@/features/auth/context/useAuth';
-import { getCalculationMethods, getRamadanStartDate } from '@/features/onboarding/api';
+import { getCalculationMethods } from '@/features/onboarding/api';
 import type { OnboardingFormValues } from '@/features/onboarding/components/OnboardingStepper';
 import { countries } from '@/shared/lib/countries';
-
-function formatAladhanDate(date: string | undefined, isArabic: boolean) {
-  if (!date) return '—';
-
-  const [day, month, year] = date.split('-').map(Number);
-
-  if (!day || !month || !year) return date;
-
-  return new Intl.DateTimeFormat(isArabic ? 'ar' : 'en', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(year, month - 1, day));
-}
 
 export default function OnboardingSummaryStep() {
   const { i18n } = useTranslation();
@@ -33,35 +19,10 @@ export default function OnboardingSummaryStep() {
   const city = watch('city');
   const calculationMethod = watch('calculationMethod');
   const hijriAdjustment = watch('hijriAdjustment');
-  const reminders = watch('reminders');
 
   const { data: calculationMethods = [] } = useQuery({
     queryKey: ['calculation-methods'],
     queryFn: getCalculationMethods,
-  });
-
-  const {
-    data: ramadanStart,
-    isLoading: isLoadingRamadanStart,
-    isError: isRamadanStartError,
-  } = useQuery({
-    queryKey: [
-      'onboarding-ramadan-start',
-      city?.trim(),
-      country,
-      calculationMethod,
-      hijriAdjustment,
-    ],
-    queryFn: () =>
-      getRamadanStartDate({
-        city: city.trim(),
-        country,
-        calculationMethod,
-        hijriAdjustment,
-      }),
-    enabled: Boolean(country && city?.trim().length >= 2 && calculationMethod > 0),
-    staleTime: 1000 * 60 * 60,
-    retry: 1,
   });
 
   const selectedMethod = calculationMethods.find((method) => method.id === calculationMethod);
@@ -74,21 +35,20 @@ export default function OnboardingSummaryStep() {
       : selectedCountry.nameEn
     : country;
 
-  const enabledRemindersCount = Object.values(reminders ?? {}).filter(
-    (reminder) => reminder.enabled,
-  ).length;
+  const hijriAdjustmentLabel =
+    hijriAdjustment === -1
+      ? isArabic
+        ? 'يوم واحد للخلف (−1)'
+        : 'One day earlier (−1)'
+      : hijriAdjustment === 1
+        ? isArabic
+          ? 'يوم واحد للأمام (+1)'
+          : 'One day later (+1)'
+        : isArabic
+          ? 'دون تعديل (0)'
+          : 'No adjustment (0)';
 
   const firstName = user?.fullName?.trim().split(/\s+/)[0];
-
-  const ramadanDateLabel = isLoadingRamadanStart
-    ? isArabic
-      ? 'جارٍ الحساب...'
-      : 'Calculating...'
-    : isRamadanStartError
-      ? isArabic
-        ? 'تعذر تحميل التاريخ'
-        : 'Could not load date'
-      : formatAladhanDate(ramadanStart, isArabic);
 
   const summaryItems = [
     {
@@ -102,14 +62,9 @@ export default function OnboardingSummaryStep() {
       icon: Clock3,
     },
     {
-      label: isArabic ? 'التذكيرات' : 'Reminders',
-      value: isArabic ? `${enabledRemindersCount} مفعّلة` : `${enabledRemindersCount} enabled`,
-      icon: Bell,
-    },
-    {
-      label: isArabic ? 'بداية رمضان' : 'Ramadan start',
-      value: ramadanDateLabel,
-      icon: CalendarDays,
+      label: isArabic ? 'التعديل الهجري' : 'Hijri adjustment',
+      value: hijriAdjustmentLabel,
+      icon: Clock3,
     },
   ];
 

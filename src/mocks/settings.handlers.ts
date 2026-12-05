@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 
 import { getAuthenticatedUser } from './auth.handlers';
-import { calculationMethods } from './db';
+import { calculationMethods, setMockOnboardingStatus } from './db';
 import { fail, ok } from './utils';
 
 interface MockSettings {
@@ -64,6 +64,7 @@ export const settingsHandlers = [
 
     settingsByUserId.set(user.id, settings);
     user.onboardingCompleted = true;
+    setMockOnboardingStatus(user.id, true);
 
     return HttpResponse.json(ok(settings));
   }),

@@ -11,22 +11,10 @@ import type { OnboardingSettingsPayload } from '@/features/onboarding/api';
 import { queryClient } from '@/shared/api/query-client';
 import { ApiError } from '@/shared/api/api-error';
 
-export type ReminderKey =
-  'adhan' | 'taraweeh' | 'suhoor' | 'qiyam' | 'imsak' | 'adhkar' | 'iftar' | 'quran';
-
-export interface ReminderSetting {
-  enabled: boolean;
-  timing: string;
-}
-
-export type ReminderSettings = Record<ReminderKey, ReminderSetting>;
-
 export interface OnboardingFormValues {
   country: string;
   city: string;
   calculationMethod: number;
-  reminders: ReminderSettings;
-  soundEnabled: boolean;
   hijriAdjustment: -1 | 0 | 1;
 }
 
@@ -59,17 +47,6 @@ export default function OnboardingStepper({ steps }: OnboardingStepperProps) {
       city: '',
       calculationMethod: 1,
       hijriAdjustment: 0,
-      reminders: {
-        adhan: { enabled: true, timing: 'at-time' },
-        taraweeh: { enabled: true, timing: '20' },
-        suhoor: { enabled: true, timing: '45' },
-        qiyam: { enabled: false, timing: '60' },
-        imsak: { enabled: true, timing: '10' },
-        adhkar: { enabled: true, timing: '15' },
-        iftar: { enabled: true, timing: '5' },
-        quran: { enabled: true, timing: '21:00' },
-      },
-      soundEnabled: false,
     },
     shouldUnregister: false,
   });
@@ -151,7 +128,21 @@ export default function OnboardingStepper({ steps }: OnboardingStepperProps) {
     }
   }
 
-  function handleStart() {
+  async function handleStart() {
+    const isValid = await methods.trigger(['country', 'city', 'calculationMethod']);
+
+    if (!isValid) {
+      const values = methods.getValues();
+
+      if (!values.country || !values.city.trim()) {
+        setStep(1);
+      } else {
+        setStep(2);
+      }
+
+      return;
+    }
+
     const values = methods.getValues();
 
     const payload: OnboardingSettingsPayload = {

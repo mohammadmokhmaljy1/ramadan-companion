@@ -1,7 +1,7 @@
 ﻿import { useTranslation } from 'react-i18next';
 
+import OnboardingCalculationStep from '@/features/onboarding/components/OnboardingCalculationStep';
 import OnboardingLocationStep from '@/features/onboarding/components/OnboardingLocationStep';
-import OnboardingRemindersStep from '@/features/onboarding/components/OnboardingRemindersStep';
 import OnboardingStepper from '@/features/onboarding/components/OnboardingStepper';
 import OnboardingSummaryStep from '@/features/onboarding/components/OnboardingSummaryStep';
 
@@ -11,12 +11,12 @@ export default function OnboardingPage() {
 
   const steps = [
     {
-      label: isArabic ? 'الموقع والمواقيت' : 'Location & Prayer Times',
+      label: isArabic ? 'الموقع' : 'Location',
       content: <OnboardingLocationStep />,
     },
     {
-      label: isArabic ? 'التذكيرات' : 'Reminders',
-      content: <OnboardingRemindersStep />,
+      label: isArabic ? 'طريقة الحساب' : 'Calculation',
+      content: <OnboardingCalculationStep />,
     },
     {
       label: isArabic ? 'جاهز' : 'Ready',
