@@ -1,0 +1,195 @@
+import { Fragment, useEffect, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { FormProvider, useForm } from 'react-hook-form';
+
+export interface OnboardingFormValues {
+  country: string;
+  city: string;
+}
+
+interface OnboardingStep {
+  label: string;
+  content: ReactNode;
+}
+
+interface OnboardingStepperProps {
+  steps: OnboardingStep[];
+}
+
+export default function OnboardingStepper({ steps }: OnboardingStepperProps) {
+  const { i18n } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const stepParam = searchParams.get('step');
+  const parsedStep = stepParam === null ? 1 : Number(stepParam);
+
+  const currentStep =
+    Number.isInteger(parsedStep) && parsedStep >= 1 && parsedStep <= steps.length ? parsedStep : 1;
+
+  const methods = useForm<OnboardingFormValues>({
+    defaultValues: {
+      country: '',
+      city: '',
+    },
+    shouldUnregister: false,
+  });
+
+  // Normalize missing or invalid step values without adding history entries.
+  useEffect(() => {
+    if (steps.length === 0 || stepParam === String(currentStep)) return;
+
+    setSearchParams(
+      (previous) => {
+        const updated = new URLSearchParams(previous);
+        updated.set('step', String(currentStep));
+        return updated;
+      },
+      { replace: true },
+    );
+  }, [stepParam, currentStep, setSearchParams, steps.length]);
+
+  const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? true;
+
+  async function handleNext() {
+    if (currentStep === 1) {
+      const isValid = await methods.trigger(['country', 'city']);
+
+      if (!isValid) return;
+    }
+
+    if (currentStep < steps.length) {
+      setSearchParams((previous) => {
+        const updated = new URLSearchParams(previous);
+        updated.set('step', String(currentStep + 1));
+        return updated;
+      });
+    }
+  }
+
+  function handleBack() {
+    if (currentStep > 1) {
+      setSearchParams((previous) => {
+        const updated = new URLSearchParams(previous);
+        updated.set('step', String(currentStep - 1));
+        return updated;
+      });
+    }
+  }
+
+  if (steps.length === 0) return null;
+
+  const isLastStep = currentStep === steps.length;
+
+  return (
+    <FormProvider {...methods}>
+      <section dir={isArabic ? 'rtl' : 'ltr'} className="flex w-full flex-col">
+        {/* Header */}
+        <header className="shrink-0">
+          <div className="flex h-[54px] items-center justify-between gap-4">
+            {/* Brand */}
+            <div className="flex min-w-0 items-center gap-3">
+              <svg viewBox="0 0 40 40" className="size-8 shrink-0" aria-hidden="true">
+                <path
+                  transform="translate(40 0) scale(-1 1)"
+                  d="M23.5 2.5C13.2 2.5 4.8 10.9 4.8 21.2c0 10.3 8.4 18.7 18.7 18.7 6.3 0 11.9-3.1 15.3-8.1-2 1-4.3 1.5-6.8 1.5-9.7 0-17.6-7.9-17.6-17.6 0-5.2 2.3-9.8 5.9-12.9 1-.2 2.1-.3 3.2-.3Z"
+                  fill="var(--gold-400)"
+                />
+              </svg>
+
+              <div className="min-w-0 text-start">
+                <p className="text-gold-400 truncate text-base leading-6 font-bold sm:text-[18px]">
+                  {isArabic ? 'رفيق رمضان' : 'Ramadan Companion'}
+                </p>
+                <p dir="ltr" className="text-muted-foreground truncate text-[10px] leading-4">
+                  Ramadan Companion
+                </p>
+              </div>
+            </div>
+
+            {/* Step count */}
+            <span className="text-muted-foreground shrink-0 text-[11px] font-medium sm:hidden">
+              {isArabic
+                ? `الخطوة ${currentStep} من ${steps.length}`
+                : `Step ${currentStep} of ${steps.length}`}
+            </span>
+          </div>
+
+          {/* Stepper */}
+          <nav
+            aria-label={isArabic ? 'خطوات الإعداد' : 'Setup steps'}
+            className="border-border-subtle mt-6 flex min-h-[42px] w-full min-w-0 items-center justify-between gap-2 border-b pb-5 sm:mt-7 sm:gap-3 sm:pb-6"
+          >
+            {steps.map((step, index) => {
+              const stepNumber = index + 1;
+              const isActive = stepNumber === currentStep;
+              const isCompleted = stepNumber < currentStep;
+
+              return (
+                <Fragment key={step.label}>
+                  <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
+                    <span
+                      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold sm:size-7 ${
+                        isActive
+                          ? 'bg-accent text-accent-foreground'
+                          : isCompleted
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-secondary text-muted-foreground'
+                      }`}
+                    >
+                      {stepNumber}
+                    </span>
+
+                    <span
+                      className={`hidden truncate text-[11px] sm:inline sm:text-[12px] ${
+                        isActive
+                          ? 'text-gold-400 font-semibold'
+                          : isCompleted
+                            ? 'text-foreground'
+                            : 'text-muted-foreground'
+                      }`}
+                    >
+                      {step.label}
+                    </span>
+                  </div>
+
+                  {index < steps.length - 1 && (
+                    <div className="bg-border-subtle h-[1.5px] min-w-3 flex-1 sm:min-w-8" />
+                  )}
+                </Fragment>
+              );
+            })}
+          </nav>
+        </header>
+
+        {/* Main content */}
+        <main className="min-h-0 w-full min-w-0 flex-1 py-6">
+          {steps[currentStep - 1]?.content}
+        </main>
+
+        {/* Footer */}
+        <footer className="flex shrink-0 items-center justify-between pt-2">
+          {currentStep > 1 ? (
+            <button
+              type="button"
+              onClick={handleBack}
+              className="text-primary-500 hover:bg-secondary min-h-11 rounded-xl px-5 text-[13px] font-semibold transition-colors"
+            >
+              {isArabic ? 'رجوع' : 'Back'}
+            </button>
+          ) : (
+            <div />
+          )}
+
+          <button
+            type="button"
+            onClick={() => void handleNext()}
+            className="bg-primary text-primary-foreground hover:bg-primary-600 focus-visible:outline-gold-400 min-h-[42px] min-w-[78px] rounded-xl px-6 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {isLastStep ? (isArabic ? 'ابدأ رحلتك' : 'Start') : isArabic ? 'التالي' : 'Next'}
+          </button>
+        </footer>
+      </section>
+    </FormProvider>
+  );
+}
