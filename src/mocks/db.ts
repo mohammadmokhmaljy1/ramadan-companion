@@ -1,4 +1,5 @@
 export type UserRole = 'USER' | 'ADMIN';
+import type { QuranPlan } from '@/features/quran/types';
 
 export interface MockUser {
   id: number;
@@ -39,6 +40,16 @@ export const users: MockUser[] = [
 
 // Access Token -> User ID
 export const sessions = new Map<string, number>();
+// User ID -> Quran Plan
+export const quranPlans = new Map<number, QuranPlan>();
+
+export function getMockQuranPlan(userId: number) {
+  return quranPlans.get(userId) ?? null;
+}
+
+export function setMockQuranPlan(userId: number, plan: QuranPlan) {
+  quranPlans.set(userId, plan);
+}
 const MOCK_ONBOARDING_STATUS_KEY = 'mock-onboarding-status';
 
 function readMockOnboardingStatus(): Map<number, boolean> {
@@ -236,7 +247,12 @@ export const todayData = {
   isRamadan: false,
   ramadanDay: null,
   daysUntilRamadan: null,
-  season: null,
+  season: {
+    id: 1,
+    hijriYear: 1448,
+    startDate: '2026-11-14',
+    daysCount: 30,
+  },
   dua: {
     ramadanDay: 1,
     text: 'اللَّهُمَّ بَلِّغْنَا رَمَضَانَ وَأَعِنَّا فِيهِ عَلَى الصِّيَامِ وَالْقِيَامِ',

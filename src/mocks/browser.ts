@@ -5,6 +5,7 @@ import { lookupsHandlers } from './lookups.handlers';
 import { todayHandlers } from './today.handlers';
 import { settingsHandlers } from './settings.handlers';
 import { prayerTimesHandlers } from './prayer-times.handlers';
+import { quranHandlers } from './quran.handlers';
 
 export const worker = setupWorker(
   ...authHandlers,
@@ -12,4 +13,5 @@ export const worker = setupWorker(
   ...settingsHandlers,
   ...todayHandlers,
   ...prayerTimesHandlers,
+  ...quranHandlers,
 );
