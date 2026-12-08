@@ -111,11 +111,6 @@ function formatRemainingHms(targetTime: string, now: Date, timeZone: string): st
   return `${hours}:${minutes}:${seconds}`;
 }
 
-function formatDayNumber(dateKey: string): string {
-  const day = parseDateKey(dateKey).getDate();
-  return String(day);
-}
-
 function formatDayAndMonth(dateKey: string, locale: string): string {
   const date = parseDateKey(dateKey);
   const day = date.getDate();
@@ -164,6 +159,7 @@ export default function PrayerTimesPage() {
   const [visibleMonth, setVisibleMonth] = useState(() =>
     getMonthStart(getDateInTimeZone(new Date())),
   );
+  const [activeView, setActiveView] = useState<'today' | 'month'>('today');
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -275,295 +271,322 @@ export default function PrayerTimesPage() {
           </Link>
         </div>
       </header>
+      <div
+        role="tablist"
+        aria-label={t('prayerTimes.prayerSchedule')}
+        className="flex w-full max-w-xs rounded-xl border border-[#1d4238] bg-[#0b2620] p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === 'today'}
+          onClick={() => setActiveView('today')}
+          className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+            activeView === 'today'
+              ? 'bg-[#d2a747] text-[#17251d]'
+              : 'text-[#9cb5aa] hover:bg-[#12362d] hover:text-[#f4efe1]'
+          }`}
+        >
+          {t('prayerTimes.today')}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === 'month'}
+          onClick={() => setActiveView('month')}
+          className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+            activeView === 'month'
+              ? 'bg-[#d2a747] text-[#17251d]'
+              : 'text-[#9cb5aa] hover:bg-[#12362d] hover:text-[#f4efe1]'
+          }`}
+        >
+          {t('prayerTimes.month')}
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
-        <section
-          aria-label={t('prayerTimes.month')}
-          className="order-1 flex flex-col space-y-3 rounded-2xl border border-[#1d4238] bg-[#0b2620] p-4 xl:col-span-7"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="size-4 text-[#d4aa4c]" />
-              <h2 className="text-sm font-bold text-[#eef3ef] sm:text-[15px]">
-                {formatPrayerMonth(visibleMonth, locale)}
-              </h2>
-            </div>
-          </div>
-
-          {monthlyPrayerTimesQuery.isPending && <PrayerTimesLoading />}
-
-          {monthlyPrayerTimesQuery.isError && (
-            <PrayerTimesError
-              error={monthlyPrayerTimesQuery.error}
-              onRetry={() => void monthlyPrayerTimesQuery.refetch()}
-            />
-          )}
-
-          {!monthlyPrayerTimesQuery.isError &&
-            monthlyPrayerTimesQuery.data &&
-            monthlyPrayerTimesQuery.data.length === 0 && (
-              <p className="rounded-xl border border-[#1d4238] bg-[#09211b] p-6 text-center text-sm text-[#8ea99e]">
-                {t('prayerTimes.noMonthlyData')}
-              </p>
-            )}
-
-          {!monthlyPrayerTimesQuery.isError &&
-            monthlyPrayerTimesQuery.data &&
-            monthlyPrayerTimesQuery.data.length > 0 && (
-              <div className="max-h-[435px] w-full [scrollbar-width:none] overflow-auto rounded-xl border border-[#1a3c33] bg-[#0a241e] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                <table className="w-full min-w-[650px] border-collapse text-start text-[12px]">
-                  <thead className="sticky top-0 z-20 bg-[#08201a] text-[11px] font-medium text-[#7f9c90]">
-                    <tr className="border-b border-[#16362e]">
-                      <th className="sticky start-0 z-30 w-14 bg-[#08201a] px-3 py-2 text-center font-medium">
-                        {isArabic ? 'اليوم' : t('prayerTimes.date')}
-                      </th>
-
-                      <th className="min-w-24 px-3 py-2 text-start font-medium">
-                        {t('prayerTimes.date')}
-                      </th>
-
-                      {prayerItems.map(({ key }) => (
-                        <th
-                          key={key}
-                          className="px-2.5 py-2 text-end font-medium whitespace-nowrap"
-                        >
-                          {t(`prayerTimes.${key}`)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-[#14332b]">
-                    {monthlyPrayerTimesQuery.data.map((day) => {
-                      const isToday = day.date === todayDate;
-
-                      return (
-                        <tr
-                          key={day.date}
-                          ref={isToday ? todayRowRef : null}
-                          onClick={() => selectDate(day.date)}
-                          className={`h-[27px] cursor-pointer transition-colors ${
-                            isToday
-                              ? 'bg-[#173a2c] ring-1 ring-[#b59748]/80 ring-inset'
-                              : 'hover:bg-[#103028]/70'
-                          }`}
-                        >
-                          <th
-                            scope="row"
-                            className={`sticky start-0 z-10 w-14 px-3 py-1 text-center text-[11px] font-normal whitespace-nowrap tabular-nums ${
-                              isToday
-                                ? 'bg-[#193e2f] font-semibold text-[#e6c46d]'
-                                : 'bg-[#0a241e] text-[#8ba69b]'
-                            }`}
-                          >
-                            {formatDayNumber(day.date)}
-                          </th>
-
-                          <td
-                            className={`px-3 py-1 text-start text-[11px] whitespace-nowrap ${
-                              isToday ? 'font-medium text-[#e8eedc]' : 'text-[#8ea99e]'
-                            }`}
-                          >
-                            {formatDayAndMonth(day.date, locale)}
-                          </td>
-
-                          {prayerItems.map(({ key }) => {
-                            const time = day.timings[key];
-                            const isNext = isToday && nextPrayerName === key;
-                            const isPast =
-                              !isNext && (day.date < todayDate || (isToday && time < currentTime));
-
-                            return (
-                              <td
-                                key={key}
-                                className={`px-2.5 py-1 text-end text-[11px] whitespace-nowrap tabular-nums ${
-                                  isNext
-                                    ? 'font-semibold text-[#e6c46d]'
-                                    : isToday
-                                      ? 'font-medium text-[#dce7e1]'
-                                      : 'text-[#85a196]'
-                                } ${isPast ? 'opacity-45' : ''}`}
-                              >
-                                {formatPrayerTime(time, locale)}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-        </section>
-
-        <div className="order-2 space-y-4 xl:col-span-5">
-          {prayerTimesQuery.data && nextPrayerName && nextPrayerTime && (
-            <section
-              aria-label={t('prayerTimes.nextPrayer')}
-              className="rounded-2xl border border-[#2d6e58] bg-gradient-to-br from-[#1b614b] via-[#154c3b] to-[#0f362b] p-5 text-center shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
-            >
-              <p className="text-xs font-medium text-[#c5e2d6]">{t('prayerTimes.nextPrayer')}</p>
-
-              <div className="mt-2 flex items-center justify-center gap-2">
-                <Clock3 className="size-5 text-[#f2cb6b]" />
-                <h2 className="text-xl font-bold text-[#f4efe1]">
-                  {t(`prayerTimes.${nextPrayerName}`)}
+        {activeView === 'month' && (
+          <section
+            aria-label={t('prayerTimes.month')}
+            className="order-1 flex flex-col space-y-3 rounded-2xl border border-[#1d4238] bg-[#0b2620] p-4 xl:col-span-12"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+              <div className="flex items-center gap-2">
+                <CalendarDays className="size-4 text-[#d4aa4c]" />
+                <h2 className="text-sm font-bold text-[#eef3ef] sm:text-[15px]">
+                  {formatPrayerMonth(visibleMonth, locale)}
                 </h2>
               </div>
-
-              <p
-                dir="ltr"
-                className="mt-3 text-3xl font-extrabold tracking-wider text-[#f2cb6b] tabular-nums"
-              >
-                {formatRemainingHms(nextPrayerTime, now, timeZone)}
-              </p>
-
-              <p className="mt-2 text-xs text-[#b8d6ca]">
-                {formatPrayerTime(nextPrayerTime, locale)} · {formatPrayerTime(currentTime, locale)}
-              </p>
-            </section>
-          )}
-
-          <section
-            aria-label={t('prayerTimes.prayerSchedule')}
-            className="space-y-3 rounded-2xl border border-[#1d4238] bg-[#0b2620] p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-              <div className="flex items-center gap-2">
-                <Clock3 className="size-4 shrink-0 text-[#d4aa4c]" />
-                <div>
-                  <h2 className="text-[13px] font-bold text-[#eef3ef]">
-                    {t('prayerTimes.today')} · {formatPrayerDate(selectedDate, locale)}
-                  </h2>
-
-                  {prayerTimesQuery.data && (
-                    <p className="text-[11px] text-[#8ba69b]">
-                      {prayerTimesQuery.data.hijriDate.day}{' '}
-                      {prayerTimesQuery.data.hijriDate.monthName}{' '}
-                      {prayerTimesQuery.data.hijriDate.year} {isArabic ? 'هـ' : 'AH'}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-label={t('prayerTimes.previousDay')}
-                  onClick={() => selectDate(shiftDate(selectedDate, -1))}
-                  className="flex size-7 items-center justify-center rounded-lg border border-[#214a3f] bg-[#0f332b] text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238]"
-                >
-                  {(() => {
-                    const Icon = previousDayIcon;
-                    return <Icon className="size-3.5" />;
-                  })()}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => selectDate(todayDate)}
-                  disabled={selectedDate === todayDate}
-                  className="h-7 rounded-lg border border-[#214a3f] bg-[#0f332b] px-2.5 text-[11px] font-semibold text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {t('prayerTimes.returnToToday')}
-                </button>
-
-                <button
-                  type="button"
-                  aria-label={t('prayerTimes.nextDay')}
-                  onClick={() => selectDate(shiftDate(selectedDate, 1))}
-                  className="flex size-7 items-center justify-center rounded-lg border border-[#214a3f] bg-[#0f332b] text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238]"
-                >
-                  {(() => {
-                    const Icon = nextDayIcon;
-                    return <Icon className="size-3.5" />;
-                  })()}
-                </button>
-              </div>
             </div>
 
-            {prayerTimesQuery.isPending && <PrayerTimesLoading />}
+            {monthlyPrayerTimesQuery.isPending && <PrayerTimesLoading />}
 
-            {prayerTimesQuery.isError && (
+            {monthlyPrayerTimesQuery.isError && (
               <PrayerTimesError
-                error={prayerTimesQuery.error}
-                onRetry={() => void prayerTimesQuery.refetch()}
+                error={monthlyPrayerTimesQuery.error}
+                onRetry={() => void monthlyPrayerTimesQuery.refetch()}
               />
             )}
 
-            {!prayerTimesQuery.isError && prayerTimesQuery.data && (
-              <div className="divide-y divide-[#15352d] rounded-xl border border-[#183830] bg-[#0a241e]">
-                {prayerItems.map(({ key }) => {
-                  const time = prayerTimesQuery.data.timings[key];
-                  const isNext = key === nextPrayerName;
-                  const isPast =
-                    !isNext &&
-                    (selectedDate < todayDate ||
-                      (selectedDate === todayDate && time < currentTime));
+            {!monthlyPrayerTimesQuery.isError &&
+              monthlyPrayerTimesQuery.data &&
+              monthlyPrayerTimesQuery.data.length === 0 && (
+                <p className="rounded-xl border border-[#1d4238] bg-[#09211b] p-6 text-center text-sm text-[#8ea99e]">
+                  {t('prayerTimes.noMonthlyData')}
+                </p>
+              )}
 
-                  return (
-                    <article
-                      key={key}
-                      aria-current={isNext ? 'time' : undefined}
-                      className={`flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors ${
-                        isNext
-                          ? 'my-1 rounded-xl border border-[#b59748]/85 bg-[#1b3324]'
-                          : 'hover:bg-[#103028]/60'
-                      } ${isPast ? 'opacity-45' : ''}`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <PrayerRowIcon
-                          prayerKey={key}
-                          className={`size-4 shrink-0 ${
-                            isNext ? 'text-[#e6c46d]' : 'text-[#87a498]'
-                          }`}
-                        />
+            {!monthlyPrayerTimesQuery.isError &&
+              monthlyPrayerTimesQuery.data &&
+              monthlyPrayerTimesQuery.data.length > 0 && (
+                <div className="max-h-[435px] w-full [scrollbar-width:none] overflow-auto rounded-xl border border-[#1a3c33] bg-[#0a241e] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                  <table className="w-full min-w-[650px] border-collapse text-start text-[12px]">
+                    <thead className="sticky top-0 z-20 bg-[#08201a] text-[11px] font-medium text-[#7f9c90]">
+                      <tr className="border-b border-[#16362e]">
+                        <th className="sticky start-0 z-30 min-w-24 bg-[#08201a] px-3 py-2 text-start font-medium">
+                          {t('prayerTimes.date')}
+                        </th>
 
-                        <span
-                          className={`text-[13px] font-semibold ${
-                            isNext ? 'text-[#f4efe1]' : 'text-[#dce8e2]'
-                          }`}
-                        >
-                          {t(`prayerTimes.${key}`)}
-                        </span>
+                        {prayerItems.map(({ key }) => (
+                          <th
+                            key={key}
+                            className="px-2.5 py-2 text-end font-medium whitespace-nowrap"
+                          >
+                            {t(`prayerTimes.${key}`)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
 
-                        {isNext && (
-                          <span className="rounded bg-[#473a1d] px-2 py-0.5 text-[10px] font-semibold text-[#e6c46d]">
-                            {t('prayerTimes.nextPrayer')}
-                          </span>
-                        )}
+                    <tbody className="divide-y divide-[#14332b]">
+                      {monthlyPrayerTimesQuery.data.map((day) => {
+                        const isToday = day.date === todayDate;
 
-                        {isPast && (
-                          <span className="text-[11px] text-[#8ba69b]">
-                            {t('prayerTimes.pastPrayer')}
-                          </span>
-                        )}
-                      </div>
+                        return (
+                          <tr
+                            key={day.date}
+                            ref={isToday ? todayRowRef : null}
+                            onClick={() => selectDate(day.date)}
+                            className={`h-[27px] cursor-pointer transition-colors ${
+                              isToday
+                                ? 'bg-[#173a2c] ring-1 ring-[#b59748]/80 ring-inset'
+                                : 'hover:bg-[#103028]/70'
+                            }`}
+                          >
+                            <th
+                              scope="row"
+                              className={`sticky start-0 z-10 min-w-24 px-3 py-1 text-start text-[11px] font-normal whitespace-nowrap ${
+                                isToday
+                                  ? 'bg-[#193e2f] font-semibold text-[#e6c46d]'
+                                  : 'bg-[#0a241e] text-[#8ba69b]'
+                              }`}
+                            >
+                              {formatDayAndMonth(day.date, locale)}
+                            </th>
 
-                      <div className="flex items-center gap-2.5">
-                        <time
-                          dateTime={time}
-                          className={`text-[13px] font-semibold tabular-nums ${
-                            isNext ? 'text-[#e6c46d]' : 'text-[#9cb5aa]'
-                          }`}
-                        >
-                          {formatPrayerTime(time, locale)}
-                        </time>
+                            {prayerItems.map(({ key }) => {
+                              const time = day.timings[key];
+                              const isNext = isToday && nextPrayerName === key;
+                              const isPast =
+                                !isNext &&
+                                (day.date < todayDate || (isToday && time < currentTime));
 
-                        <Bell
-                          className={`size-3.5 shrink-0 ${
-                            isNext ? 'text-[#e6c46d]' : 'text-[#7c998d]'
-                          }`}
-                        />
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+                              return (
+                                <td
+                                  key={key}
+                                  className={`px-2.5 py-1 text-end text-[11px] whitespace-nowrap tabular-nums ${
+                                    isNext
+                                      ? 'font-semibold text-[#e6c46d]'
+                                      : isToday
+                                        ? 'font-medium text-[#dce7e1]'
+                                        : 'text-[#85a196]'
+                                  } ${isPast ? 'opacity-45' : ''}`}
+                                >
+                                  {formatPrayerTime(time, locale)}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
           </section>
-        </div>
+        )}
+
+        {activeView === 'today' && (
+          <div className="order-2 space-y-4 xl:col-span-12">
+            {prayerTimesQuery.data && nextPrayerName && nextPrayerTime && (
+              <section
+                aria-label={t('prayerTimes.nextPrayer')}
+                className="rounded-2xl border border-[#2d6e58] bg-gradient-to-br from-[#1b614b] via-[#154c3b] to-[#0f362b] p-5 text-center shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
+              >
+                <p className="text-xs font-medium text-[#c5e2d6]">{t('prayerTimes.nextPrayer')}</p>
+
+                <div className="mt-2 flex items-center justify-center gap-2">
+                  <Clock3 className="size-5 text-[#f2cb6b]" />
+                  <h2 className="text-xl font-bold text-[#f4efe1]">
+                    {t(`prayerTimes.${nextPrayerName}`)}
+                  </h2>
+                </div>
+
+                <p
+                  dir="ltr"
+                  className="mt-3 text-3xl font-extrabold tracking-wider text-[#f2cb6b] tabular-nums"
+                >
+                  {formatRemainingHms(nextPrayerTime, now, timeZone)}
+                </p>
+
+                <p className="mt-2 text-xs text-[#b8d6ca]">
+                  {formatPrayerTime(nextPrayerTime, locale)} ·{' '}
+                  {formatPrayerTime(currentTime, locale)}
+                </p>
+              </section>
+            )}
+
+            <section
+              aria-label={t('prayerTimes.prayerSchedule')}
+              className="space-y-3 rounded-2xl border border-[#1d4238] bg-[#0b2620] p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                <div className="flex items-center gap-2">
+                  <Clock3 className="size-4 shrink-0 text-[#d4aa4c]" />
+                  <div>
+                    <h2 className="text-[13px] font-bold text-[#eef3ef]">
+                      {t('prayerTimes.today')} · {formatPrayerDate(selectedDate, locale)}
+                    </h2>
+
+                    {prayerTimesQuery.data && (
+                      <p className="text-[11px] text-[#8ba69b]">
+                        {prayerTimesQuery.data.hijriDate.day}{' '}
+                        {prayerTimesQuery.data.hijriDate.monthName}{' '}
+                        {prayerTimesQuery.data.hijriDate.year} {isArabic ? 'هـ' : 'AH'}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label={t('prayerTimes.previousDay')}
+                    onClick={() => selectDate(shiftDate(selectedDate, -1))}
+                    className="flex size-7 items-center justify-center rounded-lg border border-[#214a3f] bg-[#0f332b] text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238]"
+                  >
+                    {(() => {
+                      const Icon = previousDayIcon;
+                      return <Icon className="size-3.5" />;
+                    })()}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => selectDate(todayDate)}
+                    disabled={selectedDate === todayDate}
+                    className="h-7 rounded-lg border border-[#214a3f] bg-[#0f332b] px-2.5 text-[11px] font-semibold text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {t('prayerTimes.returnToToday')}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label={t('prayerTimes.nextDay')}
+                    onClick={() => selectDate(shiftDate(selectedDate, 1))}
+                    className="flex size-7 items-center justify-center rounded-lg border border-[#214a3f] bg-[#0f332b] text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238]"
+                  >
+                    {(() => {
+                      const Icon = nextDayIcon;
+                      return <Icon className="size-3.5" />;
+                    })()}
+                  </button>
+                </div>
+              </div>
+
+              {prayerTimesQuery.isPending && <PrayerTimesLoading />}
+
+              {prayerTimesQuery.isError && (
+                <PrayerTimesError
+                  error={prayerTimesQuery.error}
+                  onRetry={() => void prayerTimesQuery.refetch()}
+                />
+              )}
+
+              {!prayerTimesQuery.isError && prayerTimesQuery.data && (
+                <div className="divide-y divide-[#15352d] rounded-xl border border-[#183830] bg-[#0a241e]">
+                  {prayerItems.map(({ key }) => {
+                    const time = prayerTimesQuery.data.timings[key];
+                    const isNext = key === nextPrayerName;
+                    const isPast =
+                      !isNext &&
+                      (selectedDate < todayDate ||
+                        (selectedDate === todayDate && time < currentTime));
+
+                    return (
+                      <article
+                        key={key}
+                        aria-current={isNext ? 'time' : undefined}
+                        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors ${
+                          isNext
+                            ? 'my-1 rounded-xl border border-[#b59748]/85 bg-[#1b3324]'
+                            : 'hover:bg-[#103028]/60'
+                        } ${isPast ? 'opacity-45' : ''}`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <PrayerRowIcon
+                            prayerKey={key}
+                            className={`size-4 shrink-0 ${
+                              isNext ? 'text-[#e6c46d]' : 'text-[#87a498]'
+                            }`}
+                          />
+
+                          <span
+                            className={`text-[13px] font-semibold ${
+                              isNext ? 'text-[#f4efe1]' : 'text-[#dce8e2]'
+                            }`}
+                          >
+                            {t(`prayerTimes.${key}`)}
+                          </span>
+
+                          {isNext && (
+                            <span className="rounded bg-[#473a1d] px-2 py-0.5 text-[10px] font-semibold text-[#e6c46d]">
+                              {t('prayerTimes.nextPrayer')}
+                            </span>
+                          )}
+
+                          {isPast && (
+                            <span className="text-[11px] text-[#8ba69b]">
+                              {t('prayerTimes.pastPrayer')}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                          <time
+                            dateTime={time}
+                            className={`text-[13px] font-semibold tabular-nums ${
+                              isNext ? 'text-[#e6c46d]' : 'text-[#9cb5aa]'
+                            }`}
+                          >
+                            {formatPrayerTime(time, locale)}
+                          </time>
+
+                          <Bell
+                            className={`size-3.5 shrink-0 ${
+                              isNext ? 'text-[#e6c46d]' : 'text-[#7c998d]'
+                            }`}
+                          />
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
       </div>
     </main>
   );
