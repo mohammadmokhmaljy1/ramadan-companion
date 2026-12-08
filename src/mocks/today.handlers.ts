@@ -1,12 +1,41 @@
 import { delay, http, HttpResponse } from 'msw';
 
+import type { PrayerName } from '@/features/today/types';
 import { todayData } from './db';
 import { getAuthenticatedUser } from './auth.handlers';
+import { mockTimings } from './prayer-times.handlers';
 import { fail, ok } from './utils';
-import type { PrayerName } from '@/features/today/types';
-const mockPrayerNames: PrayerName[] = ['dhuhr', 'asr', 'maghrib', 'isha', 'fajr', 'sunrise'];
 
-let nextPrayerIndex = 0;
+const prayerNames: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+function getNextPrayer() {
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const nextPrayer = prayerNames.find((name) => {
+    const [hour = 0, minute = 0] = mockTimings[name].split(':').map(Number);
+
+    return hour * 60 + minute > currentMinutes;
+  });
+
+  const name = nextPrayer ?? 'fajr';
+  const [hour = 0, minute = 0] = mockTimings[name].split(':').map(Number);
+
+  const prayerAt = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + (nextPrayer ? 0 : 1),
+    hour,
+    minute,
+  );
+
+  return {
+    name,
+    time: mockTimings[name],
+    at: prayerAt.toISOString(),
+  };
+}
+
 export const todayHandlers = [
   http.get('/me/today', async ({ request }) => {
     await delay(400);
@@ -28,17 +57,6 @@ export const todayHandlers = [
         status: response.status,
       });
     }
-    const prayerName = mockPrayerNames[nextPrayerIndex];
-
-    nextPrayerIndex = (nextPrayerIndex + 1) % mockPrayerNames.length;
-
-    const prayerAt = new Date(Date.now() + 5 * 60 * 1000);
-
-    const prayerTime = prayerAt.toLocaleTimeString('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
 
     return HttpResponse.json(
       ok({
@@ -46,11 +64,7 @@ export const todayHandlers = [
         daysUntilRamadan: null,
         isRamadan: true,
         ramadanDay: 12,
-        nextPrayer: {
-          name: prayerName,
-          time: prayerTime,
-          at: prayerAt.toISOString(),
-        },
+        nextPrayer: getNextPrayer(),
       }),
     );
   }),
