@@ -3,7 +3,14 @@ import { delay, http, HttpResponse } from 'msw';
 import type { QuranPlan, ReadingLogResponse } from '@/features/quran/types';
 
 import { getAuthenticatedUser } from './auth.handlers';
-import { addMockQuranReadingLog, getMockQuranPlan, setMockQuranPlan, todayData } from './db';
+import {
+  addMockQuranReadingLog,
+  deleteMockQuranReadingLog,
+  getMockQuranPlan,
+  getMockQuranReadingLogs,
+  setMockQuranPlan,
+  todayData,
+} from './db';
 import { fail, ok } from './utils';
 
 function errorResponse(status: number, code: string, message: string) {
@@ -35,6 +42,128 @@ export const quranHandlers = [
     }
 
     return HttpResponse.json(ok(plan));
+  }),
+
+  http.patch('/me/quran/plan', async ({ request }) => {
+    await delay(500);
+
+    const user = getAuthenticatedUser(request);
+
+    if (!user) {
+      return errorResponse(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+
+    if (!user.onboardingCompleted && user.role === 'USER') {
+      return errorResponse(403, 'ONBOARDING_REQUIRED', 'Complete onboarding first');
+    }
+
+    const plan = getMockQuranPlan(user.id);
+
+    if (!plan) {
+      return errorResponse(404, 'NOT_FOUND', 'Quran plan not found');
+    }
+
+    const body = (await request.json()) as {
+      targetKhatmas?: unknown;
+    };
+
+    if (
+      typeof body.targetKhatmas !== 'number' ||
+      !Number.isInteger(body.targetKhatmas) ||
+      body.targetKhatmas < 1 ||
+      body.targetKhatmas > 10
+    ) {
+      return errorResponse(400, 'VALIDATION_ERROR', 'Invalid target khatmas count');
+    }
+
+    const totalPagesTarget = 604 * body.targetKhatmas;
+    const remainingPages = Math.max(totalPagesTarget - plan.totalPagesRead, 0);
+
+    const season = todayData.season;
+    const daysLeft = season ? Math.max(0, season.daysCount - (todayData.ramadanDay ?? 0) + 1) : 0;
+
+    const updatedPlan: QuranPlan = {
+      ...plan,
+      targetKhatmas: body.targetKhatmas,
+      totalPagesTarget,
+      remainingPages,
+      wirdToday: daysLeft > 0 ? Math.round(remainingPages / daysLeft) : plan.wirdToday,
+      progressPercent:
+        totalPagesTarget > 0 ? Math.min((plan.totalPagesRead / totalPagesTarget) * 100, 100) : 0,
+    };
+
+    setMockQuranPlan(user.id, updatedPlan);
+
+    return HttpResponse.json(ok(updatedPlan));
+  }),
+
+  http.get('/me/quran/logs', async ({ request }) => {
+    await delay(300);
+
+    const user = getAuthenticatedUser(request);
+
+    if (!user) {
+      return errorResponse(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+
+    if (!user.onboardingCompleted && user.role === 'USER') {
+      return errorResponse(403, 'ONBOARDING_REQUIRED', 'Complete onboarding first');
+    }
+
+    return HttpResponse.json(ok(getMockQuranReadingLogs(user.id)));
+  }),
+
+  http.delete('/me/quran/logs/:id', async ({ request, params }) => {
+    await delay(300);
+
+    const user = getAuthenticatedUser(request);
+
+    if (!user) {
+      return errorResponse(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+
+    if (!user.onboardingCompleted && user.role === 'USER') {
+      return errorResponse(403, 'ONBOARDING_REQUIRED', 'Complete onboarding first');
+    }
+
+    const plan = getMockQuranPlan(user.id);
+
+    if (!plan) {
+      return errorResponse(404, 'NOT_FOUND', 'Quran plan not found');
+    }
+
+    const logId = Number(params.id);
+
+    if (!Number.isInteger(logId) || logId <= 0) {
+      return errorResponse(400, 'VALIDATION_ERROR', 'Invalid reading log ID');
+    }
+
+    const deleted = deleteMockQuranReadingLog(user.id, logId);
+
+    if (!deleted) {
+      return errorResponse(404, 'NOT_FOUND', 'Reading log not found');
+    }
+
+    const remainingLogs = getMockQuranReadingLogs(user.id);
+    const totalPagesRead = remainingLogs.reduce((total, log) => total + log.pagesCount, 0);
+
+    const updatedPlan: QuranPlan = {
+      ...plan,
+      completedKhatmas: Math.floor(totalPagesRead / 604),
+      lastPage: totalPagesRead % 604,
+      totalPagesRead,
+      remainingPages: Math.max(plan.totalPagesTarget - totalPagesRead, 0),
+      progressPercent:
+        plan.totalPagesTarget > 0
+          ? Math.min((totalPagesRead / plan.totalPagesTarget) * 100, 100)
+          : 0,
+    };
+
+    setMockQuranPlan(user.id, updatedPlan);
+
+    return new HttpResponse(null, {
+      status: 204,
+    });
   }),
 
   http.post('/me/quran/plan', async ({ request }) => {
