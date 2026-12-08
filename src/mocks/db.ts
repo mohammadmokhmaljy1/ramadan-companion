@@ -1,5 +1,5 @@
 export type UserRole = 'USER' | 'ADMIN';
-import type { QuranPlan } from '@/features/quran/types';
+import type { QuranPlan, ReadingLogResponse } from '@/features/quran/types';
 
 export interface MockUser {
   id: number;
@@ -42,6 +42,17 @@ export const users: MockUser[] = [
 export const sessions = new Map<string, number>();
 // User ID -> Quran Plan
 export const quranPlans = new Map<number, QuranPlan>();
+// User ID -> Reading Logs
+export const quranReadingLogs = new Map<number, ReadingLogResponse['log'][]>();
+
+export function getMockQuranReadingLogs(userId: number) {
+  return quranReadingLogs.get(userId) ?? [];
+}
+
+export function addMockQuranReadingLog(userId: number, log: ReadingLogResponse['log']) {
+  const logs = getMockQuranReadingLogs(userId);
+  quranReadingLogs.set(userId, [log, ...logs]);
+}
 
 export function getMockQuranPlan(userId: number) {
   return quranPlans.get(userId) ?? null;

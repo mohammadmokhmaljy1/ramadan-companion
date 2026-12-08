@@ -1,9 +1,9 @@
 import { delay, http, HttpResponse } from 'msw';
 
-import type { QuranPlan } from '@/features/quran/types';
+import type { QuranPlan, ReadingLogResponse } from '@/features/quran/types';
 
 import { getAuthenticatedUser } from './auth.handlers';
-import { getMockQuranPlan, setMockQuranPlan, todayData } from './db';
+import { addMockQuranReadingLog, getMockQuranPlan, setMockQuranPlan, todayData } from './db';
 import { fail, ok } from './utils';
 
 function errorResponse(status: number, code: string, message: string) {
@@ -89,18 +89,100 @@ export const quranHandlers = [
 
     const plan: QuranPlan = {
       id: Date.now(),
-      seasonId: season.id,
-      khatmas: body.khatmas,
-      totalPages,
-      dailyWird: Math.ceil(totalPages / daysLeft),
-      pagesRead: 0,
+      targetKhatmas: body.khatmas,
+      completedKhatmas: 0,
+      lastPage: 0,
+      totalPagesRead: 0,
+      totalPagesTarget: totalPages,
       remainingPages: totalPages,
-      createdAt: new Date().toISOString(),
+      wirdToday: Math.ceil(totalPages / daysLeft),
+      progressPercent: 0,
     };
 
     setMockQuranPlan(user.id, plan);
 
     return HttpResponse.json(ok(plan), {
+      status: 201,
+    });
+  }),
+  http.post('/me/quran/logs', async ({ request }) => {
+    await delay(300);
+
+    const user = getAuthenticatedUser(request);
+
+    if (!user) {
+      return errorResponse(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+
+    if (!user.onboardingCompleted && user.role === 'USER') {
+      return errorResponse(403, 'ONBOARDING_REQUIRED', 'Complete onboarding first');
+    }
+
+    const plan = getMockQuranPlan(user.id);
+
+    if (!plan) {
+      return errorResponse(404, 'NOT_FOUND', 'Quran plan not found');
+    }
+
+    const body = (await request.json()) as {
+      fromPage?: unknown;
+      toPage?: unknown;
+      ramadanDay?: unknown;
+    };
+
+    const fromPage = body.fromPage;
+    const toPage = body.toPage;
+
+    if (
+      typeof fromPage !== 'number' ||
+      !Number.isInteger(fromPage) ||
+      fromPage < 1 ||
+      fromPage > 604 ||
+      typeof toPage !== 'number' ||
+      !Number.isInteger(toPage) ||
+      toPage < 1 ||
+      toPage > 604 ||
+      toPage < fromPage
+    ) {
+      return errorResponse(400, 'INVALID_PAGE_RANGE', 'Invalid page range');
+    }
+
+    const pagesCount = toPage - fromPage + 1;
+    const completedPages = plan.lastPage + pagesCount;
+    const completedKhatmas = Math.floor(completedPages / 604);
+    const lastPage = completedPages % 604;
+
+    const updatedPlan: QuranPlan = {
+      ...plan,
+      completedKhatmas: plan.completedKhatmas + completedKhatmas,
+      lastPage,
+      totalPagesRead: plan.totalPagesRead + pagesCount,
+      remainingPages: Math.max(plan.totalPagesTarget - plan.totalPagesRead - pagesCount, 0),
+      progressPercent: Math.min(
+        ((plan.totalPagesRead + pagesCount) / plan.totalPagesTarget) * 100,
+        100,
+      ),
+    };
+
+    const log: ReadingLogResponse['log'] = {
+      id: Date.now(),
+      ramadanDay:
+        typeof body.ramadanDay === 'number' ? body.ramadanDay : (todayData.ramadanDay ?? 1),
+      fromPage,
+      toPage,
+      pagesCount,
+      createdAt: new Date().toISOString(),
+    };
+
+    setMockQuranPlan(user.id, updatedPlan);
+    addMockQuranReadingLog(user.id, log);
+
+    const response: ReadingLogResponse = {
+      log,
+      plan: updatedPlan,
+    };
+
+    return HttpResponse.json(ok(response), {
       status: 201,
     });
   }),

@@ -1,12 +1,13 @@
 export interface QuranPlan {
   id: number;
-  seasonId: number;
-  khatmas: number;
-  totalPages: number;
-  dailyWird: number;
-  pagesRead: number;
+  targetKhatmas: number;
+  completedKhatmas: number;
+  lastPage: number;
+  totalPagesRead: number;
+  totalPagesTarget: number;
   remainingPages: number;
-  createdAt: string;
+  wirdToday: number;
+  progressPercent: number;
 }
 
 export interface ReadingLog {
@@ -16,7 +17,40 @@ export interface ReadingLog {
   pagesRead: number;
   createdAt: string;
 }
+export interface CreateReadingLogPayload {
+  fromPage: number;
+  toPage: number;
+}
+
+export interface ReadingLogResponse {
+  log: {
+    id: number;
+    ramadanDay: number;
+    fromPage: number;
+    toPage: number;
+    pagesCount: number;
+    createdAt: string;
+  };
+  plan: QuranPlan;
+}
 
 export interface CreateQuranPlanPayload {
   khatmas: number;
+}
+
+export interface CreateReadingLogPayload {
+  fromPage: number;
+  toPage: number;
+}
+
+export interface ReadingLogResponse {
+  log: {
+    id: number;
+    ramadanDay: number;
+    fromPage: number;
+    toPage: number;
+    pagesCount: number;
+    createdAt: string;
+  };
+  plan: QuranPlan;
 }
