@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { createReadingLog } from '../api';
 import { quranPlanQueryKey } from './useQuranPlan';
+import { quranReadingLogsQueryKey } from './useQuranReadingLogs';
 
 export function useCreateReadingLog() {
   const queryClient = useQueryClient();
@@ -14,6 +15,9 @@ export function useCreateReadingLog() {
 
       await queryClient.invalidateQueries({
         queryKey: ['today'],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: quranReadingLogsQueryKey,
       });
     },
   });

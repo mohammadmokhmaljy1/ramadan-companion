@@ -10,6 +10,10 @@ export interface QuranPlan {
   progressPercent: number;
 }
 
+export interface UpdateQuranPlanPayload {
+  targetKhatmas: number;
+}
+
 export interface ReadingLog {
   id: number;
   planId: number;
@@ -17,6 +21,16 @@ export interface ReadingLog {
   pagesRead: number;
   createdAt: string;
 }
+
+export interface QuranReadingLog {
+  id: number;
+  ramadanDay: number;
+  fromPage: number;
+  toPage: number;
+  pagesCount: number;
+  createdAt: string;
+}
+
 export interface CreateReadingLogPayload {
   fromPage: number;
   toPage: number;

@@ -54,6 +54,19 @@ export function addMockQuranReadingLog(userId: number, log: ReadingLogResponse['
   quranReadingLogs.set(userId, [log, ...logs]);
 }
 
+export function deleteMockQuranReadingLog(userId: number, logId: number) {
+  const logs = getMockQuranReadingLogs(userId);
+  const updatedLogs = logs.filter((log) => log.id !== logId);
+
+  if (updatedLogs.length === logs.length) {
+    return false;
+  }
+
+  quranReadingLogs.set(userId, updatedLogs);
+
+  return true;
+}
+
 export function getMockQuranPlan(userId: number) {
   return quranPlans.get(userId) ?? null;
 }
