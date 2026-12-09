@@ -5,39 +5,19 @@ import { BookOpen, Minus, Plus } from 'lucide-react';
 import { useQuranPlan } from '@/features/quran/hooks/useQuranPlan';
 import { useCreatePlan } from '@/features/quran/hooks/useCreatePlan';
 import { useToday } from '@/features/today/hooks/useToday';
+import { LogReadingDialog } from '@/features/quran/components/LogReadingDialog';
 import { ApiError } from '@/shared/api/api-error';
 import type { QuranPlan } from '@/features/quran/types';
+import { useCreateReadingLog } from '@/features/quran/hooks/useCreateReadingLog';
+import { motion } from 'motion/react';
 
-function ProgressRing({ progress, isArabic }: { progress: number; isArabic: boolean }) {
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (progress / 100) * circumference;
-
-  return (
-    <div className="relative flex size-36 items-center justify-center">
-      <svg viewBox="0 0 120 120" className="size-full -rotate-90">
-        <circle cx="60" cy="60" r={radius} fill="none" stroke="#21463c" strokeWidth="9" />
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          stroke="#d2a747"
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          className="transition-all duration-500"
-        />
-      </svg>
-
-      <div className="absolute flex flex-col items-center">
-        <span className="text-2xl font-bold text-[#f4efe1]">{Math.round(progress)}%</span>
-        <span className="text-xs text-[#afc3ba]">{isArabic ? 'الإنجاز' : 'Completed'}</span>
-      </div>
-    </div>
-  );
-}
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/ui/dialog';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -48,9 +28,22 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function PlanOverview({ plan, isArabic }: { plan: QuranPlan; isArabic: boolean }) {
-  const progress =
-    plan.totalPages > 0 ? Math.min((plan.pagesRead / plan.totalPages) * 100, 100) : 0;
+function PlanOverview({
+  plan,
+  isArabic,
+  quranPagesToday,
+  dailyWird,
+}: {
+  plan: QuranPlan;
+  isArabic: boolean;
+  quranPagesToday: number;
+  dailyWird: number;
+}) {
+  const createReadingLog = useCreateReadingLog();
+  const [isCelebrationOpen, setIsCelebrationOpen] = useState(false);
+  const khatmaProgress = Math.min((plan.lastPage / 604) * 100, 100);
+  const remainingWird = Math.max(dailyWird - quranPagesToday, 0);
+  const completedWird = Math.min(quranPagesToday, dailyWird);
 
   return (
     <section className="mx-auto w-full max-w-2xl space-y-6 rounded-3xl border border-[#21463c] bg-[#11302a] p-6 shadow-xl sm:p-8">
@@ -65,25 +58,82 @@ function PlanOverview({ plan, isArabic }: { plan: QuranPlan; isArabic: boolean }
 
         <p className="text-sm text-[#afc3ba]">
           {isArabic
-            ? `هدفك إتمام القرآن ${plan.khatmas} ${plan.khatmas === 1 ? 'مرة' : 'مرات'}`
-            : `Your goal is ${plan.khatmas} Quran ${plan.khatmas === 1 ? 'completion' : 'completions'}`}
+            ? `هدفك إتمام القرآن ${plan.targetKhatmas} ${plan.targetKhatmas === 1 ? 'مرة' : 'مرات'}`
+            : `Your goal is ${plan.targetKhatmas} Quran ${plan.targetKhatmas === 1 ? 'completion' : 'completions'}`}
         </p>
       </div>
 
-      <div className="flex flex-col items-center gap-3 rounded-2xl bg-[#0a1c17]/50 p-5">
-        <ProgressRing progress={progress} isArabic={isArabic} />
+      <div className="space-y-5 rounded-2xl bg-[#0a1c17]/50 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-semibold text-[#f4efe1]">
+            {isArabic ? 'تقدم الختمة الحالية' : 'Current Khatma Progress'}
+          </h3>
 
-        <p className="text-sm text-[#afc3ba]">
-          {isArabic
-            ? `${plan.pagesRead} من ${plan.totalPages} صفحة`
-            : `${plan.pagesRead} of ${plan.totalPages} pages`}
-        </p>
+          <span className="text-sm text-[#e2be69]">
+            {isArabic ? `${plan.lastPage} من 604 صفحة` : `${plan.lastPage} of 604 pages`}
+          </span>
+        </div>
+
+        <div
+          className="h-3 overflow-hidden rounded-full bg-[#21463c]"
+          role="progressbar"
+          aria-valuenow={Math.round(khatmaProgress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={isArabic ? 'تقدم الختمة الحالية' : 'Current khatma progress'}
+        >
+          <div
+            className="h-full rounded-full bg-[#d2a747] transition-all duration-500"
+            style={{ width: `${khatmaProgress}%` }}
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-[#afc3ba]">
+            {isArabic ? 'إجمالي الصفحات المقروءة' : 'Total pages read'}
+          </span>
+
+          <span className="font-semibold text-[#f4efe1]">
+            {plan.totalPagesRead} / {plan.totalPagesTarget}
+          </span>
+        </div>
+
+        <div className="rounded-xl border border-[#21463c] bg-[#11302a] p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="text-sm text-[#afc3ba]">
+              {isArabic ? 'ورد اليوم' : "Today's wird"}
+            </span>
+
+            <span className="font-semibold text-[#e2be69]">
+              {completedWird} / {dailyWird}
+            </span>
+          </div>
+
+          <div className="mb-3 h-2 overflow-hidden rounded-full bg-[#21463c]">
+            <div
+              className="h-full rounded-full bg-[#29936f] transition-all duration-500"
+              style={{
+                width: `${dailyWird > 0 ? (completedWird / dailyWird) * 100 : 0}%`,
+              }}
+            />
+          </div>
+
+          <p className="text-xs text-[#afc3ba]">
+            {remainingWird === 0
+              ? isArabic
+                ? '✓ أتممت ورد اليوم'
+                : '✓ Today’s wird completed'
+              : isArabic
+                ? `متبقي ${remainingWird} صفحة لإتمام ورد اليوم`
+                : `${remainingWird} pages remaining for today's wird`}
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat
           label={isArabic ? 'وردك اليومي' : "Today's wird"}
-          value={`${plan.dailyWird} ${isArabic ? 'صفحة' : 'pages'}`}
+          value={`${plan.wirdToday} ${isArabic ? 'صفحة' : 'pages'}`}
         />
 
         <Stat
@@ -91,6 +141,65 @@ function PlanOverview({ plan, isArabic }: { plan: QuranPlan; isArabic: boolean }
           value={plan.remainingPages}
         />
       </div>
+
+      <div className="flex justify-center">
+        <LogReadingDialog
+          lastPage={plan.lastPage}
+          wirdToday={plan.wirdToday}
+          isArabic={isArabic}
+          onSubmit={async (values) => {
+            const response = await createReadingLog.mutateAsync(values);
+
+            if (response.plan.completedKhatmas > plan.completedKhatmas) {
+              setIsCelebrationOpen(true);
+            }
+          }}
+        />
+      </div>
+
+      <Dialog open={isCelebrationOpen} onOpenChange={setIsCelebrationOpen}>
+        <DialogContent className="overflow-hidden border-[#d2a747]/40 bg-[#11302a] text-center sm:max-w-md">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            {Array.from({ length: 16 }, (_, index) => (
+              <motion.div
+                key={index}
+                className="absolute top-0 h-3 w-2 rounded-sm"
+                style={{
+                  left: `${(index * 37) % 100}%`,
+                  backgroundColor: index % 2 === 0 ? '#d2a747' : '#e2be69',
+                }}
+                initial={{ y: -15, opacity: 0, rotate: 0 }}
+                animate={{
+                  y: [0, 180],
+                  opacity: [1, 1, 0],
+                  rotate: [0, 360],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  delay: index * 0.08,
+                }}
+              />
+            ))}
+          </div>
+
+          <DialogHeader className="relative z-10 items-center">
+            <div className="mb-2 text-5xl" aria-hidden="true">
+              🎉
+            </div>
+
+            <DialogTitle className="text-xl font-bold text-[#e2be69]">
+              {isArabic ? 'مبارك! أتممت ختمة جديدة' : 'Congratulations! Khatma completed'}
+            </DialogTitle>
+
+            <DialogDescription className="text-[#afc3ba]">
+              {isArabic
+                ? 'تقبّل الله منك، وجعل القرآن نوراً لقلبك.'
+                : 'May Allah accept your effort and make the Quran a light for your heart.'}
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
 
       <p className="text-center text-xs text-[#afc3ba]">
         {isArabic
@@ -179,7 +288,12 @@ export default function QuranPage() {
           </h1>
         </header>
 
-        <PlanOverview plan={plan} isArabic={isArabic} />
+        <PlanOverview
+          plan={plan}
+          isArabic={isArabic}
+          quranPagesToday={today.summary.quranPagesToday}
+          dailyWird={today.summary.wirdToday}
+        />
       </main>
     );
   }
