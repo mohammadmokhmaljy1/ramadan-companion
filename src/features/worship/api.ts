@@ -1,6 +1,6 @@
 import { apiGet, apiPut } from '@/shared/api/api-helpers';
 
-import type { SaveWorshipDayPayload, WorshipLog } from './types';
+import type { SaveWorshipDayPayload, WorshipDaySummary, WorshipLog } from './types';
 
 export interface FastMissReason {
   id: number;
@@ -13,6 +13,10 @@ export function getFastMissReasons() {
 
 export function getWorshipDay(day: number) {
   return apiGet<WorshipLog>(`/me/worship/${day}`);
+}
+
+export function getWorshipDays() {
+  return apiGet<WorshipDaySummary[]>('/me/worship');
 }
 
 export function saveWorshipDay(payload: SaveWorshipDayPayload) {
