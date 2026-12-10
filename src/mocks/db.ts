@@ -1,6 +1,7 @@
 export type UserRole = 'USER' | 'ADMIN';
 
 import type { QuranPlan, ReadingLogResponse } from '@/features/quran/types';
+import type { CreateGoalPayload, Goal, UpdateGoalPayload } from '@/features/goals/types';
 import type { WorshipLog } from '@/features/worship/types';
 
 export interface MockUser {
@@ -42,12 +43,114 @@ export const users: MockUser[] = [
 
 // Access Token -> User ID
 export const sessions = new Map<string, number>();
-
 // User ID -> Quran Plan
 export const quranPlans = new Map<number, QuranPlan>();
-
 // User ID -> Reading Logs
 export const quranReadingLogs = new Map<number, ReadingLogResponse['log'][]>();
+
+// User ID -> Goals
+const MOCK_GOALS_KEY = 'mock-goals';
+
+function readMockGoals(): Map<number, Goal[]> {
+  if (typeof window === 'undefined') {
+    return new Map();
+  }
+
+  try {
+    const storedGoals = window.sessionStorage.getItem(MOCK_GOALS_KEY);
+
+    if (!storedGoals) {
+      return new Map();
+    }
+
+    const parsedGoals = JSON.parse(storedGoals) as Record<string, Goal[]>;
+
+    return new Map(
+      Object.entries(parsedGoals).map(([userId, userGoals]) => [Number(userId), userGoals]),
+    );
+  } catch {
+    return new Map();
+  }
+}
+
+export const goals = readMockGoals();
+
+function persistMockGoals() {
+  try {
+    const storedGoals = Object.fromEntries(goals.entries());
+
+    window.sessionStorage.setItem(MOCK_GOALS_KEY, JSON.stringify(storedGoals));
+  } catch {
+    // Keep the mock data in memory if storage is unavailable.
+  }
+}
+
+export function getMockGoals(userId: number) {
+  return goals.get(userId) ?? [];
+}
+
+export function createMockGoal(userId: number, payload: CreateGoalPayload): Goal {
+  const newGoal: Goal = {
+    id: Date.now(),
+    title: payload.title,
+    description: payload.description ?? null,
+    type: payload.type,
+    unit: payload.unit,
+    targetValue: payload.targetValue,
+    reminderTime: payload.reminderTime ?? null,
+    isArchived: false,
+    todayValue: 0,
+    totalValue: 0,
+    progressPercent: 0,
+    createdAt: new Date().toISOString(),
+  };
+
+  goals.set(userId, [...getMockGoals(userId), newGoal]);
+  persistMockGoals();
+
+  return newGoal;
+}
+
+export function updateMockGoal(userId: number, goalId: number, payload: UpdateGoalPayload) {
+  const userGoals = getMockGoals(userId);
+  const existingGoal = userGoals.find((goal) => goal.id === goalId);
+
+  if (!existingGoal) {
+    return null;
+  }
+
+  const updatedGoal: Goal = {
+    ...existingGoal,
+    ...payload,
+  };
+
+  goals.set(
+    userId,
+    userGoals.map((goal) => (goal.id === goalId ? updatedGoal : goal)),
+  );
+
+  persistMockGoals();
+
+  return updatedGoal;
+}
+
+export function deleteMockGoal(userId: number, goalId: number) {
+  const userGoals = getMockGoals(userId);
+  const updatedGoals = userGoals.filter((goal) => goal.id !== goalId);
+
+  if (updatedGoals.length === userGoals.length) {
+    return false;
+  }
+
+  goals.set(userId, updatedGoals);
+  persistMockGoals();
+
+  return true;
+}
+
+export function getMockQuranReadingLogs(userId: number) {
+  return quranReadingLogs.get(userId) ?? [];
+}
 
 // User ID -> Ramadan Day -> Worship Log
 const MOCK_WORSHIP_LOGS_KEY = 'mock-worship-logs';
@@ -119,10 +222,6 @@ export function setMockWorshipLog(userId: number, log: WorshipLog) {
   }
 }
 
-export function getMockQuranReadingLogs(userId: number) {
-  return quranReadingLogs.get(userId) ?? [];
-}
-
 export function addMockQuranReadingLog(userId: number, log: ReadingLogResponse['log']) {
   const logs = getMockQuranReadingLogs(userId);
   quranReadingLogs.set(userId, [log, ...logs]);
@@ -148,7 +247,6 @@ export function getMockQuranPlan(userId: number) {
 export function setMockQuranPlan(userId: number, plan: QuranPlan) {
   quranPlans.set(userId, plan);
 }
-
 const MOCK_ONBOARDING_STATUS_KEY = 'mock-onboarding-status';
 
 function readMockOnboardingStatus(): Map<number, boolean> {
