@@ -1,6 +1,7 @@
-﻿import { useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays } from 'lucide-react';
+import { useSearchParams } from 'react-router';
 
 import { useToday } from '@/features/today/hooks/useToday';
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -13,6 +14,7 @@ import { useSaveWorshipDay } from '@/features/worship/hooks/useSaveWorshipDay';
 import { useWorshipDay } from '@/features/worship/hooks/useWorshipDay';
 
 import type { SaveWorshipDayPayload } from '@/features/worship/types';
+import { useWorshipDays } from '@/features/worship/hooks/useWorshipDays';
 
 export default function WorshipPage() {
   const { i18n } = useTranslation();
@@ -21,7 +23,29 @@ export default function WorshipPage() {
   const todayQuery = useToday();
   const ramadanDay = todayQuery.data?.ramadanDay ?? 0;
 
-  const worshipQuery = useWorshipDay(ramadanDay);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const requestedDay = Number(searchParams.get('day'));
+
+  const selectedDay =
+    Number.isInteger(requestedDay) && requestedDay >= 1 && requestedDay <= ramadanDay
+      ? requestedDay
+      : ramadanDay;
+
+  useEffect(() => {
+    if (ramadanDay < 1) return;
+
+    const currentDay = searchParams.get('day');
+
+    if (currentDay !== String(selectedDay)) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('day', String(selectedDay));
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [ramadanDay, selectedDay, searchParams, setSearchParams]);
+
+  const worshipQuery = useWorshipDay(selectedDay);
+  const daysQuery = useWorshipDays();
   const reasonsQuery = useFastMissReasons();
   const saveMutation = useSaveWorshipDay();
 
@@ -86,7 +110,7 @@ export default function WorshipPage() {
     );
   }
 
-  if (worshipQuery.isPending || reasonsQuery.isPending) {
+  if (worshipQuery.isPending || reasonsQuery.isPending || daysQuery.isPending) {
     return (
       <main className="mx-auto w-full max-w-5xl space-y-6 p-5 sm:p-8">
         <LoadingSkeleton count={3} />
@@ -94,8 +118,8 @@ export default function WorshipPage() {
     );
   }
 
-  if (worshipQuery.isError || reasonsQuery.isError) {
-    const error = worshipQuery.error ?? reasonsQuery.error;
+  if (worshipQuery.isError || reasonsQuery.isError || daysQuery.isError) {
+    const error = worshipQuery.error ?? reasonsQuery.error ?? daysQuery.error;
 
     return (
       <main className="mx-auto w-full max-w-5xl p-5 sm:p-8">
@@ -108,6 +132,7 @@ export default function WorshipPage() {
           onRetry={() => {
             void worshipQuery.refetch();
             void reasonsQuery.refetch();
+            void daysQuery.refetch();
           }}
         />
       </main>
@@ -135,6 +160,14 @@ export default function WorshipPage() {
         isArabic={isArabic}
         isSaving={saveMutation.isPending}
         onSubmit={handleSave}
+        ramadanDay={ramadanDay}
+        selectedDay={selectedDay}
+        days={daysQuery.data ?? []}
+        onSelectDay={(day) => {
+          const nextParams = new URLSearchParams(searchParams);
+          nextParams.set('day', String(day));
+          setSearchParams(nextParams);
+        }}
       />
     </main>
   );

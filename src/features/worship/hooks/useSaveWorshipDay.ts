@@ -4,6 +4,7 @@ import { saveWorshipDay } from '../api';
 import type { SaveWorshipDayPayload } from '../types';
 
 import { worshipDayQueryKey } from './useWorshipDay';
+import { worshipDaysQueryKey } from './useWorshipDays';
 
 export function useSaveWorshipDay() {
   const queryClient = useQueryClient();
@@ -16,6 +17,10 @@ export function useSaveWorshipDay() {
 
       await queryClient.invalidateQueries({
         queryKey: ['today'],
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: worshipDaysQueryKey,
       });
     },
   });

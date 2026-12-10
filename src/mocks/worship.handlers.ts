@@ -1,10 +1,9 @@
 import { delay, http, HttpResponse } from 'msw';
 
-import type { WorshipLog } from '@/features/worship/types';
-
 import { fastMissReasons, getMockWorshipLog, setMockWorshipLog } from './db';
 import { getAuthenticatedUser } from './auth.handlers';
 import { fail, ok } from './utils';
+import type { WorshipDaySummary, WorshipLog } from '@/features/worship/types';
 
 function errorResponse(status: number, code: string, message: string) {
   const response = fail(status, code, message);
@@ -21,6 +20,47 @@ function isIntegerInRange(value: unknown, min: number, max: number) {
 }
 
 export const worshipHandlers = [
+  http.get('/me/worship', async ({ request }) => {
+    await delay(400);
+
+    const user = getAuthenticatedUser(request);
+
+    if (!user) {
+      return errorResponse(401, 'UNAUTHORIZED', 'Authentication required.');
+    }
+
+    if (!user.onboardingCompleted && user.role === 'USER') {
+      return errorResponse(403, 'ONBOARDING_REQUIRED', 'Please complete onboarding.');
+    }
+
+    const currentRamadanDay = 12;
+
+    const days: WorshipDaySummary[] = Array.from({ length: currentRamadanDay }, (_, index) => {
+      const ramadanDay = index + 1;
+      const log = getMockWorshipLog(user.id, ramadanDay);
+
+      const completedItems = [
+        log.fasted || log.fastMissReasonId !== null,
+        log.congregationCount > 0,
+        log.tarawihRakats > 0,
+        log.qiyamRakats > 0,
+        log.nawafilRakats > 0,
+        log.morningAdhkar && log.eveningAdhkar,
+        log.sadaqah,
+      ];
+
+      const completion = (completedItems.filter(Boolean).length / completedItems.length) * 100;
+
+      return {
+        ramadanDay,
+        fasted: log.fasted,
+        completion: Math.round(completion),
+      };
+    });
+
+    return HttpResponse.json(ok(days));
+  }),
+
   http.get('/me/worship/:ramadanDay', async ({ request, params }) => {
     await delay(400);
 

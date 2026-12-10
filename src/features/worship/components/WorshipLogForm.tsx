@@ -10,6 +10,8 @@ import { Card } from '@/shared/ui/card';
 import { Form, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
+import { RamadanDayPicker } from './RamadanDayPicker';
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,13 +25,17 @@ import {
 
 import type { FastMissReason } from '../api';
 import { worshipSchema, type WorshipFormValues } from '../schemas';
-import type { SaveWorshipDayPayload, WorshipLog } from '../types';
+import type { SaveWorshipDayPayload, WorshipLog, WorshipDaySummary } from '../types';
 
 interface WorshipLogFormProps {
   worshipLog: WorshipLog;
   fastMissReasons: FastMissReason[];
   isArabic: boolean;
   isSaving: boolean;
+  ramadanDay: number;
+  selectedDay: number;
+  days: WorshipDaySummary[];
+  onSelectDay: (day: number) => void;
   onSubmit: (payload: SaveWorshipDayPayload) => Promise<boolean>;
 }
 
@@ -53,6 +59,10 @@ export function WorshipLogForm({
   isArabic,
   isSaving,
   onSubmit,
+  ramadanDay,
+  selectedDay,
+  days,
+  onSelectDay,
 }: WorshipLogFormProps) {
   const form = useForm<WorshipFormValues>({
     resolver: zodResolver(worshipSchema),
@@ -201,20 +211,37 @@ export function WorshipLogForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
-        {/* Page heading and completion */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-[#f3efdf]">
-              {isArabic ? 'العبادات اليومية' : 'Daily Worship'}
-            </h1>
-            <p className="text-sm text-[#78988b]">
-              {isArabic
-                ? 'سجّل ما أنجزته اليوم، تقبّل الله منك.'
-                : 'Record your worship achievements today.'}
-            </p>
-          </div>
+        {/* Page heading */}
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-[#f3efdf]">
+            {isArabic ? 'العبادات اليومية' : 'Daily Worship'}
+          </h1>
+          <p className="text-sm text-[#78988b]">
+            {isArabic
+              ? 'سجّل ما أنجزته اليوم، تقبّل الله منك.'
+              : 'Record your worship achievements today.'}
+          </p>
+        </div>
 
-          <Card className="w-full max-w-[335px] border-[#234b40] bg-[#12372e] p-4 text-[#f3efdf]">
+        {/* Day picker and daily completion */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Card className="flex min-w-0 items-center border-[#234b40] bg-[#12372e] p-3 text-[#f3efdf]">
+            <div className="w-full">
+              <p className="mb-2 text-xs text-[#78988b]">
+                {isArabic ? 'اختر يوم رمضان' : 'Select Ramadan day'}
+              </p>
+
+              <RamadanDayPicker
+                ramadanDay={ramadanDay}
+                selectedDay={selectedDay}
+                days={days}
+                onSelectDay={onSelectDay}
+                isArabic={isArabic}
+              />
+            </div>
+          </Card>
+
+          <Card className="flex min-w-0 flex-col justify-center border-[#234b40] bg-[#12372e] p-3 text-[#f3efdf]">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-[#78988b]">
                 {isArabic ? 'إنجاز اليوم' : "Today's progress"}

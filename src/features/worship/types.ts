@@ -12,4 +12,10 @@ export interface WorshipLog {
   updatedAt: string | null;
 }
 
+export interface WorshipDaySummary {
+  ramadanDay: number;
+  fasted: boolean;
+  completion: number;
+}
+
 export type SaveWorshipDayPayload = Omit<WorshipLog, 'updatedAt'>;
