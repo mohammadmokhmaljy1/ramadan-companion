@@ -58,6 +58,12 @@
     "delete": "Delete",
     "deleteError": "Could not delete the reading log. Please try again."
   },
+  "worship": {
+    "validation": {
+      "fastMissReasonRequired": "Please select a reason for missing the fast.",
+      "fastMissReasonMustBeNull": "A reason must not be selected when fasting."
+    }
+  },
   "navigation": {
     "home": "Home",
     "prayerTimes": "Prayer Times",

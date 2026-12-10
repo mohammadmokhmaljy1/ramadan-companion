@@ -58,6 +58,12 @@
     "delete": "حذف",
     "deleteError": "تعذر حذف سجل القراءة. حاول مرة أخرى."
   },
+  "worship": {
+    "validation": {
+      "fastMissReasonRequired": "يرجى اختيار سبب عدم الصيام.",
+      "fastMissReasonMustBeNull": "لا يجب تحديد سبب عند الصيام."
+    }
+  },
   "navigation": {
     "home": "الرئيسية",
     "prayerTimes": "مواقيت الصلاة",

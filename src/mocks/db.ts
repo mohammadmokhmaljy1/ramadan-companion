@@ -1,5 +1,7 @@
 export type UserRole = 'USER' | 'ADMIN';
+
 import type { QuranPlan, ReadingLogResponse } from '@/features/quran/types';
+import type { WorshipLog } from '@/features/worship/types';
 
 export interface MockUser {
   id: number;
@@ -40,10 +42,82 @@ export const users: MockUser[] = [
 
 // Access Token -> User ID
 export const sessions = new Map<string, number>();
+
 // User ID -> Quran Plan
 export const quranPlans = new Map<number, QuranPlan>();
+
 // User ID -> Reading Logs
 export const quranReadingLogs = new Map<number, ReadingLogResponse['log'][]>();
+
+// User ID -> Ramadan Day -> Worship Log
+const MOCK_WORSHIP_LOGS_KEY = 'mock-worship-logs';
+
+function readMockWorshipLogs(): Map<number, Map<number, WorshipLog>> {
+  if (typeof window === 'undefined') {
+    return new Map();
+  }
+
+  try {
+    const storedLogs = window.sessionStorage.getItem(MOCK_WORSHIP_LOGS_KEY);
+
+    if (!storedLogs) {
+      return new Map();
+    }
+
+    const parsedLogs = JSON.parse(storedLogs) as Record<string, Record<string, WorshipLog>>;
+
+    return new Map(
+      Object.entries(parsedLogs).map(([userId, logs]) => [
+        Number(userId),
+        new Map(Object.entries(logs).map(([day, log]) => [Number(day), log])),
+      ]),
+    );
+  } catch {
+    return new Map();
+  }
+}
+
+export const worshipLogs = readMockWorshipLogs();
+
+export function getMockWorshipLog(userId: number, ramadanDay: number): WorshipLog {
+  const userLogs = worshipLogs.get(userId);
+
+  return (
+    userLogs?.get(ramadanDay) ?? {
+      ramadanDay,
+      fasted: true,
+      fastMissReasonId: null,
+      congregationCount: 0,
+      tarawihRakats: 0,
+      qiyamRakats: 0,
+      nawafilRakats: 0,
+      morningAdhkar: false,
+      eveningAdhkar: false,
+      sadaqah: false,
+      updatedAt: null,
+    }
+  );
+}
+
+export function setMockWorshipLog(userId: number, log: WorshipLog) {
+  const userLogs = worshipLogs.get(userId) ?? new Map<number, WorshipLog>();
+
+  userLogs.set(log.ramadanDay, log);
+  worshipLogs.set(userId, userLogs);
+
+  try {
+    const storedLogs = Object.fromEntries(
+      Array.from(worshipLogs.entries()).map(([id, logs]) => [
+        id,
+        Object.fromEntries(logs.entries()),
+      ]),
+    );
+
+    window.sessionStorage.setItem(MOCK_WORSHIP_LOGS_KEY, JSON.stringify(storedLogs));
+  } catch {
+    // Keep the mock data in memory if storage is unavailable.
+  }
+}
 
 export function getMockQuranReadingLogs(userId: number) {
   return quranReadingLogs.get(userId) ?? [];
@@ -74,6 +148,7 @@ export function getMockQuranPlan(userId: number) {
 export function setMockQuranPlan(userId: number, plan: QuranPlan) {
   quranPlans.set(userId, plan);
 }
+
 const MOCK_ONBOARDING_STATUS_KEY = 'mock-onboarding-status';
 
 function readMockOnboardingStatus(): Map<number, boolean> {
