@@ -209,6 +209,26 @@
     "unableToSave": "Unable to save the goal.",
     "unableToDelete": "Unable to delete the goal.",
     "dailyType": "Daily",
-    "monthlyType": "Monthly total"
+    "monthlyType": "Monthly total",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "active": "Active",
+    "archived": "Archived",
+    "archivedEmptyTitle": "No archived goals",
+    "archivedEmptyDescription": "Your archived goals will appear here",
+    "addCustom": "Custom amount",
+    "amount": "Amount",
+    "confirm": "Confirm",
+    "progressUnavailable": "Progress is unavailable because the Ramadan day is not available",
+    "unableToUpdateProgress": "Unable to update progress. Please try again.",
+    "goalCompletedToday": "Well done! You completed your goal.",
+    "details": "Details",
+    "detailsDescription": "View your progress history for this goal",
+    "targetValue": "Target value",
+    "totalProgress": "Total progress",
+    "progressHistory": "Daily progress history",
+    "noProgressHistory": "No progress has been recorded for this goal yet",
+    "ramadanDay": "Day",
+    "unableToLoadDetails": "Unable to load goal details"
   }
 }

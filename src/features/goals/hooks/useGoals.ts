@@ -7,6 +7,6 @@ export const goalsQueryKey = ['goals'];
 export function useGoals() {
   return useQuery({
     queryKey: goalsQueryKey,
-    queryFn: getGoals,
+    queryFn: () => getGoals(),
   });
 }
