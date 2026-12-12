@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateGoal } from '../api';
 import type { UpdateGoalPayload } from '../types';
 import { goalsQueryKey } from './useGoals';
+import { archivedGoalsQueryKey } from './useArchivedGoals';
 
 interface UpdateGoalVariables {
   id: number;
@@ -14,8 +15,12 @@ export function useUpdateGoal() {
 
   return useMutation({
     mutationFn: ({ id, payload }: UpdateGoalVariables) => updateGoal(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: goalsQueryKey });
+
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
+        queryClient.invalidateQueries({ queryKey: archivedGoalsQueryKey }),
+      ]);
     },
   });
 }

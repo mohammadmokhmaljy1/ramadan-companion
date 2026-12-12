@@ -209,6 +209,26 @@
     "unableToSave": "تعذر حفظ الهدف.",
     "unableToDelete": "تعذر حذف الهدف.",
     "dailyType": "يومي",
-    "monthlyType": "إجمالي شهري"
+    "monthlyType": "إجمالي شهري",
+    "archive": "أرشفة",
+    "unarchive": "إلغاء الأرشفة",
+    "active": "النشطة",
+    "archived": "المؤرشفة",
+    "archivedEmptyTitle": "لا توجد أهداف مؤرشفة",
+    "archivedEmptyDescription": "ستظهر أهدافك المؤرشفة هنا",
+    "addCustom": "إضافة مخصصة",
+    "amount": "الكمية",
+    "confirm": "تأكيد",
+    "progressUnavailable": "لا يمكن تسجيل التقدم حالياً لعدم توفر يوم رمضان",
+    "unableToUpdateProgress": "تعذر تحديث التقدم. حاول مرة أخرى.",
+    "goalCompletedToday": "أحسنت! لقد أكملت هدفك.",
+    "details": "التفاصيل",
+    "detailsDescription": "عرض سجل تقدمك في هذا الهدف",
+    "targetValue": "القيمة المستهدفة",
+    "totalProgress": "إجمالي التقدم",
+    "progressHistory": "سجل التقدم اليومي",
+    "noProgressHistory": "لا يوجد تقدم مسجل لهذا الهدف حتى الآن",
+    "ramadanDay": "اليوم",
+    "unableToLoadDetails": "تعذر تحميل تفاصيل الهدف"
   }
 }

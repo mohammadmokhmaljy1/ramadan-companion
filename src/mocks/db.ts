@@ -1,7 +1,12 @@
 export type UserRole = 'USER' | 'ADMIN';
 
 import type { QuranPlan, ReadingLogResponse } from '@/features/quran/types';
-import type { CreateGoalPayload, Goal, UpdateGoalPayload } from '@/features/goals/types';
+import type {
+  CreateGoalPayload,
+  Goal,
+  GoalProgressEntry,
+  UpdateGoalPayload,
+} from '@/features/goals/types';
 import type { WorshipLog } from '@/features/worship/types';
 
 export interface MockUser {
@@ -83,6 +88,97 @@ function persistMockGoals() {
   } catch {
     // Keep the mock data in memory if storage is unavailable.
   }
+}
+
+// User ID -> Goal ID -> Ramadan Day -> Progress Value
+const MOCK_GOAL_PROGRESS_KEY = 'mock-goal-progress';
+
+type MockGoalProgress = Record<string, Record<string, Record<string, number>>>;
+
+function readMockGoalProgress(): MockGoalProgress {
+  if (typeof window === 'undefined') {
+    return {};
+  }
+
+  try {
+    const storedProgress = window.sessionStorage.getItem(MOCK_GOAL_PROGRESS_KEY);
+
+    return storedProgress ? (JSON.parse(storedProgress) as MockGoalProgress) : {};
+  } catch {
+    return {};
+  }
+}
+
+const mockGoalProgress = readMockGoalProgress();
+
+function persistMockGoalProgress() {
+  try {
+    window.sessionStorage.setItem(MOCK_GOAL_PROGRESS_KEY, JSON.stringify(mockGoalProgress));
+  } catch {
+    // Keep the mock data in memory if storage is unavailable.
+  }
+}
+
+export function getMockGoalProgress(userId: number, goalId: number): GoalProgressEntry[] {
+  const days = mockGoalProgress[userId]?.[goalId] ?? {};
+
+  return Object.entries(days)
+    .map(([ramadanDay, value]) => ({
+      ramadanDay: Number(ramadanDay),
+      value,
+    }))
+    .sort((a, b) => a.ramadanDay - b.ramadanDay);
+}
+
+export function setMockGoalProgress(
+  userId: number,
+  goalId: number,
+  ramadanDay: number,
+  value: number,
+) {
+  mockGoalProgress[userId] ??= {};
+  mockGoalProgress[userId][goalId] ??= {};
+  mockGoalProgress[userId][goalId][ramadanDay] = value;
+
+  persistMockGoalProgress();
+
+  return getMockGoalProgress(userId, goalId);
+}
+
+export function updateMockGoalProgress(
+  userId: number,
+  goalId: number,
+  ramadanDay: number,
+  value: number,
+): Goal | null {
+  const goal = getMockGoals(userId).find((item) => item.id === goalId);
+
+  if (!goal) {
+    return null;
+  }
+
+  setMockGoalProgress(userId, goalId, ramadanDay, value);
+
+  const progress = getMockGoalProgress(userId, goalId);
+  const totalValue = progress.reduce((sum, entry) => sum + entry.value, 0);
+  const todayValue = progress.find((entry) => entry.ramadanDay === ramadanDay)?.value ?? 0;
+  const currentValue = goal.type === 'DAILY' ? todayValue : totalValue;
+
+  const updatedGoal: Goal = {
+    ...goal,
+    todayValue,
+    totalValue,
+    progressPercent: Math.min(100, (currentValue / goal.targetValue) * 100),
+  };
+
+  goals.set(
+    userId,
+    getMockGoals(userId).map((item) => (item.id === goalId ? updatedGoal : item)),
+  );
+
+  persistMockGoals();
+
+  return updatedGoal;
 }
 
 export function getMockGoals(userId: number) {

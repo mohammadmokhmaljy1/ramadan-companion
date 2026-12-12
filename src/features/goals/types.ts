@@ -24,4 +24,16 @@ export interface CreateGoalPayload {
   reminderTime?: string | null;
 }
 
-export type UpdateGoalPayload = Partial<CreateGoalPayload>;
+export type UpdateGoalPayload = Partial<CreateGoalPayload> & {
+  isArchived?: boolean;
+};
+
+export interface GoalProgressEntry {
+  ramadanDay: number;
+  value: number;
+}
+
+export interface GoalDetails {
+  goal: Goal;
+  progress: GoalProgressEntry[];
+}

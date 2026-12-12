@@ -1,13 +1,17 @@
 ﻿import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Target } from 'lucide-react';
+import { Archive, Plus, Target } from 'lucide-react';
 
 import { GoalCard } from '@/features/goals/components/GoalCard';
 import { GoalFormDialog } from '@/features/goals/components/GoalFormDialog';
 import { useGoals } from '@/features/goals/hooks/useGoals';
+import { useArchivedGoals } from '@/features/goals/hooks/useArchivedGoals';
 import { useCreateGoal } from '@/features/goals/hooks/useCreateGoal';
 import { useUpdateGoal } from '@/features/goals/hooks/useUpdateGoal';
 import { useDeleteGoal } from '@/features/goals/hooks/useDeleteGoal';
+import { useAddGoalProgress } from '@/features/goals/hooks/useAddGoalProgress';
+import { useToday } from '@/features/today/hooks/useToday';
+import { GoalDetailsDialog } from '@/features/goals/components/GoalDetailsDialog';
 
 import type { Goal, CreateGoalPayload } from '@/features/goals/types';
 
@@ -23,14 +27,28 @@ export default function GoalsPage() {
   const isArabic = i18n.language.startsWith('ar');
 
   const goalsQuery = useGoals();
+  const archivedGoalsQuery = useArchivedGoals();
+  const todayQuery = useToday();
+
   const createMutation = useCreateGoal();
   const updateMutation = useUpdateGoal();
   const deleteMutation = useDeleteGoal();
+  const { addProgress } = useAddGoalProgress();
+  const [goalToView, setGoalToView] = useState<Goal | null>(null);
 
+  const ramadanDay = todayQuery.data?.ramadanDay ?? null;
+
+  const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
   const [formOpen, setFormOpen] = useState(false);
   const [selectedGoal, setSelectedGoal] = useState<Goal | undefined>();
   const [goalToDelete, setGoalToDelete] = useState<Goal | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const currentGoalsQuery = activeTab === 'active' ? goalsQuery : archivedGoalsQuery;
+
+  const goals = currentGoalsQuery.data ?? [];
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
 
   const openCreateForm = () => {
     setSelectedGoal(undefined);
@@ -84,7 +102,28 @@ export default function GoalsPage() {
     }
   };
 
-  if (goalsQuery.isPending) {
+  const handleArchive = async (goal: Goal) => {
+    setActionError(null);
+
+    try {
+      await updateMutation.mutateAsync({
+        id: goal.id,
+        payload: {
+          isArchived: !goal.isArchived,
+        },
+      });
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : t('goals.unableToSave'));
+    }
+  };
+
+  const handleAddProgress = (goal: Goal, amount: number) => {
+    if (ramadanDay === null) return;
+
+    addProgress(goal.id, ramadanDay, amount);
+  };
+
+  if (currentGoalsQuery.isPending) {
     return (
       <main className="mx-auto w-full max-w-5xl space-y-6 p-5 sm:p-8">
         <LoadingSkeleton count={3} />
@@ -92,27 +131,24 @@ export default function GoalsPage() {
     );
   }
 
-  if (goalsQuery.isError) {
+  if (currentGoalsQuery.isError) {
     return (
       <main className="mx-auto w-full max-w-5xl p-5 sm:p-8">
         <ErrorState
           title={t('goals.unableToLoad')}
-          description={goalsQuery.error.message}
+          description={currentGoalsQuery.error.message}
           onRetry={() => {
-            void goalsQuery.refetch();
+            void currentGoalsQuery.refetch();
           }}
         />
       </main>
     );
   }
 
-  const goals = goalsQuery.data ?? [];
-  const isSaving = createMutation.isPending || updateMutation.isPending;
-
   return (
     <main
       dir={isArabic ? 'rtl' : 'ltr'}
-      className="mx-auto min-h-full w-full max-w-5xl space-y-6 p-5 pb-28 sm:p-8"
+      className="mx-auto min-h-full w-full max-w-5xl space-y-6 p-5 pb-10 sm:p-8"
     >
       <header className="flex items-center justify-between gap-4">
         <div className="space-y-2">
@@ -120,13 +156,6 @@ export default function GoalsPage() {
 
           <p className="text-sm text-[#a6b8ae]">{t('goals.subtitle')}</p>
         </div>
-
-        {goals.length > 0 && (
-          <Button type="button" onClick={openCreateForm} className="hidden shrink-0 sm:inline-flex">
-            <Plus className="size-4" />
-            {t('goals.newGoal')}
-          </Button>
-        )}
       </header>
 
       {actionError && (
@@ -138,32 +167,81 @@ export default function GoalsPage() {
         </p>
       )}
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl bg-[#11302a] p-1 sm:max-w-md">
+          <button
+            type="button"
+            onClick={() => setActiveTab('active')}
+            aria-pressed={activeTab === 'active'}
+            className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+              activeTab === 'active'
+                ? 'bg-[#d2a747] text-[#0a1c17]'
+                : 'text-[#8da99f] hover:bg-[#21463c] hover:text-[#f4f0df]'
+            }`}
+          >
+            {t('goals.active')}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('archived')}
+            aria-pressed={activeTab === 'archived'}
+            className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+              activeTab === 'archived'
+                ? 'bg-[#d2a747] text-[#0a1c17]'
+                : 'text-[#8da99f] hover:bg-[#21463c] hover:text-[#f4f0df]'
+            }`}
+          >
+            {t('goals.archived')}
+          </button>
+        </div>
+
+        {activeTab === 'active' && (
+          <Button
+            type="button"
+            onClick={openCreateForm}
+            className="min-h-11 shrink-0 rounded-xl bg-[#d2a747] px-5 text-[#0a1c17] hover:bg-[#e2be69]"
+          >
+            <Plus className="size-4" />
+            {t('goals.newGoal')}
+          </Button>
+        )}
+      </div>
+
       {goals.length === 0 ? (
         <EmptyState
-          icon={Target}
-          title={t('goals.emptyTitle')}
-          description={t('goals.emptyDescription')}
-          action={{
-            label: t('goals.addFirstGoal'),
-            onClick: openCreateForm,
-          }}
+          icon={activeTab === 'active' ? Target : Archive}
+          title={activeTab === 'active' ? t('goals.emptyTitle') : t('goals.archivedEmptyTitle')}
+          description={
+            activeTab === 'active'
+              ? t('goals.emptyDescription')
+              : t('goals.archivedEmptyDescription')
+          }
+          {...(activeTab === 'active'
+            ? {
+                action: {
+                  label: t('goals.addFirstGoal'),
+                  onClick: openCreateForm,
+                },
+              }
+            : {})}
         />
       ) : (
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {goals.map((goal) => (
-            <GoalCard key={goal.id} goal={goal} onEdit={openEditForm} onDelete={setGoalToDelete} />
+            <GoalCard
+              key={goal.id}
+              goal={goal}
+              ramadanDay={ramadanDay}
+              onEdit={openEditForm}
+              onDelete={setGoalToDelete}
+              onArchive={handleArchive}
+              onAddProgress={handleAddProgress}
+              onDetails={setGoalToView}
+            />
           ))}
         </section>
       )}
-
-      <Button
-        type="button"
-        onClick={openCreateForm}
-        aria-label={t('goals.addGoal')}
-        className="fixed end-4 bottom-6 z-30 size-14 rounded-full bg-[#d2a747] p-0 text-[#0a1c17] shadow-lg hover:bg-[#e2be69] sm:hidden"
-      >
-        <Plus className="size-6" />
-      </Button>
 
       <GoalFormDialog
         open={formOpen}
@@ -172,6 +250,14 @@ export default function GoalsPage() {
         initialValues={selectedGoal}
         onSubmit={handleSave}
         isPending={isSaving}
+      />
+
+      <GoalDetailsDialog
+        goal={goalToView}
+        open={goalToView !== null}
+        onOpenChange={(open) => {
+          if (!open) setGoalToView(null);
+        }}
       />
 
       <ConfirmDialog
