@@ -8,6 +8,7 @@ import { prayerTimesHandlers } from './prayer-times.handlers';
 import { quranHandlers } from './quran.handlers';
 import { worshipHandlers } from './worship.handlers';
 import { goalsHandlers } from './goals.handlers';
+import { reportsHandlers } from './reports.handlers';
 
 export const worker = setupWorker(
   ...authHandlers,
@@ -18,4 +19,5 @@ export const worker = setupWorker(
   ...quranHandlers,
   ...worshipHandlers,
   ...goalsHandlers,
+  ...reportsHandlers,
 );
