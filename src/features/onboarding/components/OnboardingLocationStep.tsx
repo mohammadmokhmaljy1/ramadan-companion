@@ -1,7 +1,7 @@
 ﻿import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import CountrySelect from '@/features/onboarding/components/CountrySelect';
+import CountrySelect from '@/shared/components/CountrySelect';
 import type { OnboardingFormValues } from '@/features/onboarding/components/OnboardingStepper';
 
 export default function OnboardingLocationStep() {

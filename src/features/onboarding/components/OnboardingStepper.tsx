@@ -10,14 +10,9 @@ import { saveOnboardingSettings } from '@/features/onboarding/api';
 import type { OnboardingSettingsPayload } from '@/features/onboarding/api';
 import { queryClient } from '@/shared/api/query-client';
 import { ApiError } from '@/shared/api/api-error';
+import type { LocationPrayerFormValues } from '@/shared/types/location-prayer';
 
-export interface OnboardingFormValues {
-  country: string;
-  city: string;
-  calculationMethod: number;
-  hijriAdjustment: -1 | 0 | 1;
-}
-
+export type OnboardingFormValues = LocationPrayerFormValues;
 interface OnboardingStep {
   label: string;
   content: ReactNode;

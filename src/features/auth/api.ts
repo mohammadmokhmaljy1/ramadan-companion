@@ -1,5 +1,5 @@
 import { axiosInstance } from '@/shared/api/client';
-import { apiGet, apiPost } from '@/shared/api/api-helpers';
+import { apiGet, apiPost, apiPatch } from '@/shared/api/api-helpers';
 
 import type { AuthResponse, LoginPayload, RegisterPayload, User } from './types';
 
@@ -22,5 +22,12 @@ export const authApi = {
 
   me(): Promise<User> {
     return apiGet<User>('/auth/me');
+  },
+  updateMe(payload: { fullName: string; preferredLanguage: 'ar' | 'en' }): Promise<User> {
+    return apiPatch<User, typeof payload>('/auth/me', payload);
+  },
+
+  changePassword(payload: { currentPassword: string; newPassword: string }): Promise<void> {
+    return apiPatch<void, typeof payload>('/auth/me/password', payload);
   },
 };
