@@ -351,5 +351,21 @@
     "noProgressHistory": "No progress has been recorded for this goal yet",
     "ramadanDay": "Day",
     "unableToLoadDetails": "Unable to load goal details"
+  },
+  "admin": {
+    "title": "Dashboard",
+    "statistics": "Application statistics",
+    "usersTotal": "Total users",
+    "newUsersThisWeek": "New users this week",
+    "activeUsersToday": "Active users today",
+    "duasFilled": "Daily duas completed",
+    "currentSeason": "Current season",
+    "noActiveSeason": "There is no active season",
+    "createSeason": "Create season",
+    "hijriYear": "Hijri year",
+    "startDate": "Start date",
+    "days": "Number of days",
+    "signups": "User sign-ups",
+    "loadError": "Could not load dashboard data"
   }
 }
