@@ -208,7 +208,11 @@
     "noData": "No data to display yet",
     "noDataDescription": "Start logging your worship and Quran reading to see your progress reports here.",
     "startTracking": "Start tracking your worship",
-    "loading": "Loading reports"
+    "loading": "Loading reports",
+    "adherencePercent": "{{percent}}% adherence",
+    "averagePages": "Average {{pages}} pages per day",
+    "prayerCompletion": "{{percent}}% of prayers",
+    "tarawihDescription": "Nights with Tarawih completed"
   },
   "goals": {
     "title": "Ramadan Goals",

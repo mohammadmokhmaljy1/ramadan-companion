@@ -208,7 +208,11 @@
     "noData": "لا توجد بيانات لعرضها بعد",
     "noDataDescription": "ابدأ بتسجيل عباداتك وقراءتك للقرآن لتظهر تقارير تقدمك هنا.",
     "startTracking": "ابدأ بتسجيل عباداتك",
-    "loading": "جارٍ تحميل التقارير"
+    "loading": "جارٍ تحميل التقارير",
+    "adherencePercent": "نسبة الالتزام {{percent}}%",
+    "averagePages": "متوسط {{pages}} صفحة يوميًا",
+    "prayerCompletion": "{{percent}}% من الصلوات",
+    "tarawihDescription": "ليالٍ أُديت فيها التراويح"
   },
   "goals": {
     "title": "أهداف رمضان",

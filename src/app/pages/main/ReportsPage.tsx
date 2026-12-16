@@ -1,7 +1,20 @@
 ﻿import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { BookOpen, CalendarCheck, MoonStar, Sparkles, TrendingUp, Users } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarCheck,
+  MoonStar,
+  Sparkles,
+  Users,
+  BookOpenCheck,
+  CalendarPlus,
+  CalendarX,
+  Sun,
+  Sunset,
+  Target,
+  TrendingUp,
+} from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -86,6 +99,7 @@ export default function ReportsPage() {
   const reportQuery = useReport(selectedRange);
   const goalsQuery = useGoals();
   const report = reportQuery.data;
+
   const worshipQueries = useReportWorshipDays(report?.fromDay ?? 1, report?.toDay ?? 0);
 
   const reportDays = report
@@ -97,30 +111,34 @@ export default function ReportsPage() {
 
   const worshipLogs = worshipQueries.map((query) => query.data);
 
-  const tarawihNights = worshipLogs.filter((log) => (log?.tarawihRakats ?? 0) > 0).length;
-  const tarawihValue = isArabic
-    ? selectedRange === 'weekly'
-      ? `${tarawihNights} / 7 أيام`
-      : `${tarawihNights} ليلة`
-    : selectedRange === 'weekly'
-      ? `${tarawihNights} / 7 days`
-      : `${tarawihNights} nights`;
+  const periodDays = selectedRange === 'daily' ? 1 : selectedRange === 'weekly' ? 7 : 30;
 
-  const fastedDaysValue =
-    selectedRange === 'weekly'
-      ? isArabic
-        ? `${report?.fasting.fastedDays ?? 0} / 7 أيام`
-        : `${report?.fasting.fastedDays ?? 0} / 7 days`
-      : (report?.fasting.fastedDays ?? 0);
+  const tarawihNights = worshipLogs.filter((log) => (log?.tarawihRakats ?? 0) > 0).length;
+
+  const fastedDaysValue = `\u2066${report?.fasting.fastedDays ?? 0} / ${periodDays}\u2069`;
 
   const seriesPagesTotal = (report?.series ?? []).reduce(
     (sum, item) => sum + (item.quranPages ?? 0),
     0,
   );
+
   const displayedQuranPages =
     (report?.quran.pagesRead ?? 0) > 0 ? (report?.quran.pagesRead ?? 0) : seriesPagesTotal;
 
-  const congregationValue = `${report?.prayers.congregationTotal ?? 0} / 150`;
+  const congregationValue = `\u2066${report?.prayers.congregationTotal ?? 0} / ${periodDays * 5}\u2069`;
+
+  const fastingPercent =
+    periodDays > 0 ? Math.round(((report?.fasting.fastedDays ?? 0) / periodDays) * 100) : 0;
+
+  const averagePages =
+    reportDays.length > 0 ? Math.round(displayedQuranPages / reportDays.length) : 0;
+
+  const congregationPercent =
+    periodDays > 0
+      ? Math.round(((report?.prayers.congregationTotal ?? 0) / (periodDays * 5)) * 100)
+      : 0;
+
+  const tarawihValue = `\u2066${tarawihNights} / ${periodDays}\u2069`;
 
   const handleRangeChange = (range: ReportRange) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -301,21 +319,109 @@ export default function ReportsPage() {
       <div className="text-xs text-[var(--text-muted)] sm:text-sm">
         {t('reports.ramadanDay', { day: report.toDay })}
       </div>
+      {/* بطاقات الإحصاءات الرئيسية */}
 
-      {/* بطاقات الإحصاءات الأربع */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={CalendarCheck} label={t('reports.fastedDays')} value={fastedDaysValue} />
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {/* البطاقات الرئيسية الظاهرة في جميع الفترات */}
+        <StatCard
+          icon={MoonStar}
+          label={t('reports.fastedDays')}
+          value={fastedDaysValue}
+          description={t('reports.adherencePercent', { percent: fastingPercent })}
+          mobileStacked
+          className="h-full min-h-[164px]"
+        />
 
-        <StatCard icon={BookOpen} label={t('reports.pagesRead')} value={displayedQuranPages} />
+        <StatCard
+          icon={BookOpen}
+          label={t('reports.pagesRead')}
+          value={`${displayedQuranPages} ${isArabic ? 'صفحة' : 'pages'}`}
+          description={t('reports.averagePages', { pages: averagePages })}
+          mobileStacked
+          className="h-full min-h-[164px]"
+        />
 
-        <StatCard icon={Users} label={t('reports.congregationTotal')} value={congregationValue} />
+        <StatCard
+          icon={Users}
+          label={t('reports.congregationTotal')}
+          value={congregationValue}
+          description={t('reports.prayerCompletion', {
+            percent: congregationPercent,
+          })}
+          mobileStacked
+          className="h-full min-h-[164px]"
+        />
 
         <StatCard
           icon={MoonStar}
           label={isArabic ? 'التراويح' : 'Tarawih'}
           value={tarawihValue}
+          description={t('reports.tarawihDescription')}
+          mobileStacked
+          className="h-full min-h-[164px]"
           iconContainerClassName="bg-[var(--info-700)] text-[var(--info-300)] border border-[var(--info-300)]/20 flex size-10 shrink-0 items-center justify-center rounded-xl"
         />
+
+        {/* البطاقات الإضافية الخاصة بالتقرير الشهري حسب تصميم Figma */}
+        {selectedRange === 'monthly' && (
+          <>
+            <StatCard
+              icon={CalendarX}
+              label={t('reports.missedDays')}
+              value={report.fasting.missedDays}
+              mobileStacked
+              className="h-full min-h-[164px]"
+            />
+
+            <StatCard
+              icon={CalendarPlus}
+              label={t('reports.makeUpDays')}
+              value={report.fasting.makeUpDays}
+              mobileStacked
+              className="h-full min-h-[164px]"
+            />
+
+            <StatCard
+              icon={BookOpenCheck}
+              label={t('reports.khatmasCompleted')}
+              value={report.quran.khatmasCompleted}
+              mobileStacked
+              className="h-full min-h-[164px]"
+            />
+
+            <StatCard
+              icon={TrendingUp}
+              label={t('reports.onTrackPercent')}
+              value={`${report.quran.onTrackPercent}%`}
+              mobileStacked
+              className="h-full min-h-[164px]"
+            />
+
+            <StatCard
+              icon={Target}
+              label={t('reports.completionPercent')}
+              value={`${report.goals.completionPercent}%`}
+              mobileStacked
+              className="h-full min-h-[164px]"
+            />
+
+            <StatCard
+              icon={Sunset}
+              label={t('reports.eveningDays')}
+              value={report.adhkar.eveningDays}
+              mobileStacked
+              className="h-full min-h-[164px]"
+            />
+
+            <StatCard
+              icon={Sun}
+              label={t('reports.morningDays')}
+              value={report.adhkar.morningDays}
+              mobileStacked
+              className="h-full min-h-[164px]"
+            />
+          </>
+        )}
       </section>
 
       {/* الشبكة الرئيسية: عمود خريطة الالتزام والملاحظات + عمود الرسم البياني اليومي والأهداف */}
@@ -470,12 +576,14 @@ export default function ReportsPage() {
               icon={BookOpen}
               label={t('reports.previousPages')}
               value={report.previousSeason.pagesRead}
+              mobileStacked
             />
 
             <StatCard
               icon={CalendarCheck}
               label={t('reports.previousFastedDays')}
               value={report.previousSeason.fastedDays}
+              mobileStacked
             />
           </div>
         </section>
