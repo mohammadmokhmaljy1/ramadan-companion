@@ -9,7 +9,8 @@
     "loading": "Loading...",
     "save": "Save",
     "cancel": "Cancel",
-    "logout": "Logout"
+    "logout": "Logout",
+    "retry": "Retry"
   },
   "auth": {
     "login": "Login",
@@ -366,6 +367,52 @@
     "startDate": "Start date",
     "days": "Number of days",
     "signups": "User sign-ups",
-    "loadError": "Could not load dashboard data"
+    "loadError": "Could not load dashboard data",
+
+    "seasons": {
+      "title": "Ramadan Seasons",
+      "description": "Manage Ramadan seasons, their start dates, and duration.",
+      "add": "Add Season",
+      "season": "Ramadan",
+      "active": "Active",
+      "startDate": "Start Date",
+      "daysCount": "Days",
+      "edit": "Edit Season",
+      "delete": "Delete Season",
+      "deleteTitle": "Delete Ramadan Season",
+      "deleteDescription": "Are you sure you want to delete this season? This action cannot be undone.",
+      "confirmDelete": "Confirm Delete",
+      "empty": {
+        "title": "No seasons found",
+        "description": "Start by adding a new Ramadan season."
+      },
+      "form": {
+        "createTitle": "Add Ramadan Season",
+        "editTitle": "Edit Ramadan Season",
+        "description": "Enter the Ramadan season details.",
+        "hijriYear": "Hijri Year",
+        "startDate": "Gregorian Start Date",
+        "selectDate": "Select start date",
+        "daysCount": "Number of Ramadan Days",
+        "computedEndDate": "Expected End Date",
+        "dateHint": "The start date can be adjusted according to the moon sighting.",
+        "save": "Save Season"
+      },
+      "messages": {
+        "created": "Season created successfully.",
+        "updated": "Season updated successfully.",
+        "deleted": "Season deleted successfully."
+      },
+      "errors": {
+        "loadFailed": "Could not load Ramadan seasons.",
+        "saveFailed": "Could not save the season.",
+        "deleteFailed": "Could not delete the season.",
+        "hijriYearOverlap": "A season already exists for this Hijri year.",
+        "startDateOverlap": "These season dates overlap with another season.",
+        "overlap": "This season conflicts with another season.",
+        "hijriYearInvalid": "Please enter a valid Hijri year.",
+        "startDateRequired": "Please select the season start date."
+      }
+    }
   }
 }
