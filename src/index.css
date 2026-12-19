@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* =========================================
    RAMADAN COMPANION — DESIGN TOKENS
@@ -92,8 +92,8 @@
   --glow-shadow: 0 0 16px rgba(63, 165, 128, 0.12);
 
   /* Fonts */
-  --font-arabic: "Tajawal", sans-serif;
-  --font-english: "Inter", sans-serif;
+  --font-arabic: 'Tajawal', sans-serif;
+  --font-english: 'Inter', sans-serif;
 }
 
 /* =========================================
@@ -102,7 +102,7 @@
 
 @theme inline {
   /* Font */
-  --font-sans: "Tajawal", "Inter", sans-serif;
+  --font-sans: 'Tajawal', 'Inter', sans-serif;
 
   /* Background & Text */
   --color-background: var(--background);
@@ -142,6 +142,12 @@
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
+  --color-surface-card: var(--surface-card);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-input: var(--surface-input);
+  --color-bg-sidebar: var(--bg-sidebar);
 
   /* States */
   --color-destructive: var(--destructive);
