@@ -60,6 +60,10 @@ function readPersistedSettings(): Map<number, MockSettings> {
 
 const settingsByUserId = readPersistedSettings();
 
+export function getMockUserSettings(userId: number): MockSettings | null {
+  return settingsByUserId.get(userId) ?? null;
+}
+
 function persistSettings() {
   try {
     window.sessionStorage.setItem(
@@ -126,9 +130,7 @@ export const settingsHandlers = [
       body.city.trim().toLowerCase() === 'xyz' ||
       typeof body.calculationMethod !== 'number' ||
       !calculationMethods.some((method) => method.id === body.calculationMethod) ||
-      (body.hijriAdjustment !== -1 &&
-        body.hijriAdjustment !== 0 &&
-        body.hijriAdjustment !== 1)
+      (body.hijriAdjustment !== -1 && body.hijriAdjustment !== 0 && body.hijriAdjustment !== 1)
     ) {
       return errorResponse(400, 'VALIDATION_ERROR', 'Invalid settings data');
     }

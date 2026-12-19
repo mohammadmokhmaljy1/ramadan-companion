@@ -447,6 +447,46 @@
         "title": "No duas found",
         "description": "No duas match your search."
       }
+    },
+    "users": {
+      "title": "Users",
+      "description": "View registered users and their Ramadan activity.",
+      "searchPlaceholder": "Search by name, email, or city...",
+      "rowsPerPage": "Users per page",
+      "loadError": "Could not load users.",
+      "noSearchResults": "No users match your search.",
+      "empty": "No users registered.",
+      "never": "Never logged in",
+      "paginationSummary": "{{total}} users · Page {{page}} of {{totalPages}}",
+      "previous": "Previous",
+      "next": "Next",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "location": "City / Country",
+        "joined": "Joined",
+        "lastLogin": "Last login",
+        "detailsTitle": "User Details",
+        "back": "Back",
+        "userInformation": "User Information",
+        "calculationMethod": "Prayer Calculation Method",
+        "preferredLanguage": "Preferred Language",
+        "hijriAdjustment": "Hijri Date Adjustment",
+        "hijriAdjustmentMinus": "One day earlier",
+        "hijriAdjustmentNone": "No adjustment",
+        "hijriAdjustmentPlus": "One day later",
+        "english": "English",
+        "onboardingCompleted": "Setup completed",
+        "onboardingPending": "Setup incomplete",
+        "pagesRead": "Pages Read",
+        "fastingDays": "Fasting Days",
+        "goals": "Goals",
+        "notFound": "User not found",
+        "detailsLoadError": "Unable to load user details",
+        "user": "User",
+        "activityTitle": "Current Season Activity",
+        "arabic": "Arabic"
+      }
     }
   }
 }
