@@ -85,6 +85,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setStatus('authenticated');
   }
 
+  const updateUser = (updatedUser: User) => {
+    setUser(updatedUser);
+  };
+
   async function logout() {
     try {
       await authApi.logout();
@@ -106,14 +110,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        status,
-        login,
-        logout,
-        establishSession,
-        completeOnboarding,
-      }}
+      value={{ user, status, login, logout, establishSession, updateUser, completeOnboarding }}
     >
       {children}
     </AuthContext.Provider>

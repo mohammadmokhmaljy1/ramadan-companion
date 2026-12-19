@@ -1,26 +1,18 @@
-import { apiGet, apiPut } from '@/shared/api/api-helpers';
+import {
+  getCalculationMethods,
+  saveLocationPrayerSettings,
+  type CalculationMethod,
+  type LocationPrayerSettings,
+  type LocationPrayerSettingsPayload,
+} from '@/shared/api/location-prayer';
 
-export interface CalculationMethod {
-  id: number;
-  name: string;
-}
+export type { CalculationMethod };
 
-export interface OnboardingSettingsPayload {
-  country: string;
-  city: string;
-  calculationMethod: number;
-  hijriAdjustment: -1 | 0 | 1;
-}
+export type OnboardingSettingsPayload = LocationPrayerSettingsPayload;
+export type OnboardingSettings = LocationPrayerSettings;
 
-export interface OnboardingSettings extends OnboardingSettingsPayload {
-  timezone: string;
-  updatedAt: string;
-}
-
-export function getCalculationMethods() {
-  return apiGet<CalculationMethod[]>('/lookups/calculation-methods');
-}
+export { getCalculationMethods };
 
 export function saveOnboardingSettings(payload: OnboardingSettingsPayload) {
-  return apiPut<OnboardingSettings, OnboardingSettingsPayload>('/me/settings', payload);
+  return saveLocationPrayerSettings(payload);
 }
