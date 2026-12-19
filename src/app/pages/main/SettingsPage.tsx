@@ -5,8 +5,9 @@ import { useAuth } from '@/features/auth/context/useAuth';
 import AccountSettingsForm from '@/features/settings/components/AccountSettingsForm';
 import ChangePasswordForm from '@/features/settings/components/ChangePasswordForm';
 import LocationPrayerSettingsForm from '@/features/settings/components/LocationPrayerSettingsForm';
+import NotificationSettingsForm from '@/features/notifications/components/NotificationSettingsForm';
 
-type SettingsSection = 'account' | 'location';
+type SettingsSection = 'account' | 'location' | 'reminders';
 
 export default function SettingsPage() {
   const { i18n, t } = useTranslation();
@@ -26,6 +27,10 @@ export default function SettingsPage() {
     {
       id: 'location',
       label: t('settings.location'),
+    },
+    {
+      id: 'reminders',
+      label: t('settings.reminders.tab'),
     },
   ];
 
@@ -58,7 +63,6 @@ export default function SettingsPage() {
           </button>
         ))}
       </nav>
-
       {activeSection === 'account' ? (
         <section role="tabpanel" className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <div className="space-y-4 rounded-2xl border border-[#1d3f36] bg-[#102923] p-5 lg:col-span-7">
@@ -93,7 +97,7 @@ export default function SettingsPage() {
             </div>
           </div>
         </section>
-      ) : (
+      ) : activeSection === 'location' ? (
         <section
           role="tabpanel"
           className="space-y-5 rounded-2xl border border-[#1d3f36] bg-[#102923] p-5"
@@ -101,6 +105,13 @@ export default function SettingsPage() {
           <h2 className="text-lg font-semibold text-[#f4efe1]">{t('settings.location')}</h2>
 
           <LocationPrayerSettingsForm />
+        </section>
+      ) : (
+        <section
+          role="tabpanel"
+          className="space-y-5 rounded-2xl border border-[#1d3f36] bg-[#102923] p-5"
+        >
+          <NotificationSettingsForm />
         </section>
       )}
     </main>
