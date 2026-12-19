@@ -3,7 +3,17 @@ import { delay, http, HttpResponse } from 'msw';
 import type { Season } from '@/features/today/types';
 
 import { getAuthenticatedUser } from './auth.handlers';
-import { todayData, users } from './db';
+import {
+  calculationMethods,
+  getMockGoals,
+  getMockOnboardingStatus,
+  getMockQuranPlan,
+  todayData,
+  users,
+  worshipLogs,
+} from './db';
+
+import { getMockUserSettings } from './settings.handlers';
 import { fail, ok } from './utils';
 import { mockDuas } from './duas';
 
@@ -39,6 +49,52 @@ function authorizeAdmin(request: Request): Response | null {
   }
 
   return null;
+}
+
+const mockUserLocations = [
+  { city: 'Cairo', country: 'Egypt' },
+  { city: 'Istanbul', country: 'Turkey' },
+  { city: 'London', country: 'United Kingdom' },
+  { city: 'Kuala Lumpur', country: 'Malaysia' },
+  { city: 'Dubai', country: 'United Arab Emirates' },
+  { city: 'Jakarta', country: 'Indonesia' },
+];
+
+function getAdminUserLocation(userId: number) {
+  const settings = getMockUserSettings(userId);
+
+  if (settings) {
+    return {
+      city: settings.city,
+      country: settings.country,
+    };
+  }
+
+  return mockUserLocations[(userId - 1) % mockUserLocations.length]!;
+}
+
+function getAdminUserDetails(user: (typeof users)[number]) {
+  const settings = getMockUserSettings(user.id);
+  const location = getAdminUserLocation(user.id);
+  const userWorshipLogs = worshipLogs.get(user.id);
+
+  return {
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+    ...location,
+    createdAt: user.createdAt,
+    lastLoginAt: user.lastLoginAt,
+    preferredLanguage: user.preferredLanguage,
+    calculationMethod: settings?.calculationMethod ?? calculationMethods[0]!.id,
+    hijriAdjustment: settings?.hijriAdjustment ?? 0,
+    onboardingCompleted: getMockOnboardingStatus(user.id, user.onboardingCompleted),
+    stats: {
+      pagesRead: getMockQuranPlan(user.id)?.totalPagesRead ?? 0,
+      fastingDays: Array.from(userWorshipLogs?.values() ?? []).filter((log) => log.fasted).length,
+      goals: getMockGoals(user.id).length,
+    },
+  };
 }
 
 function getEndDate(startDate: string, daysCount: number): string {
@@ -134,6 +190,120 @@ function getValidationError() {
 }
 
 export const adminHandlers = [
+  http.get('/admin/users', async ({ request }) => {
+    await delay(300);
+
+    const authError = authorizeAdmin(request);
+
+    if (authError) {
+      return authError;
+    }
+
+    const searchParams = new URL(request.url).searchParams;
+
+    const search = searchParams.get('search')?.trim().toLocaleLowerCase() ?? '';
+    const requestedPage = Number(searchParams.get('page')) || 1;
+    const requestedLimit = Number(searchParams.get('limit')) || 10;
+
+    const page = Math.max(1, Math.floor(requestedPage));
+    const limit = Math.min(50, Math.max(1, Math.floor(requestedLimit)));
+
+    const rawSort = searchParams.get('sort') ?? '-createdAt';
+    const descending = rawSort.startsWith('-');
+    const sortField = descending ? rawSort.slice(1) : rawSort;
+
+    const allowedSortFields = [
+      'fullName',
+      'email',
+      'city',
+      'country',
+      'createdAt',
+      'lastLoginAt',
+    ] as const;
+
+    type SortField = (typeof allowedSortFields)[number];
+
+    const sortBy: SortField = allowedSortFields.includes(sortField as SortField)
+      ? (sortField as SortField)
+      : 'createdAt';
+
+    const filteredUsers = users
+      .filter((user) => user.role === 'USER')
+      .map((user) => getAdminUserDetails(user))
+      .filter((user) => {
+        if (!search) {
+          return true;
+        }
+
+        return [user.fullName, user.email, user.city, user.country].some((value) =>
+          value.toLocaleLowerCase().includes(search),
+        );
+      });
+
+    filteredUsers.sort((first, second) => {
+      const firstValue = first[sortBy];
+      const secondValue = second[sortBy];
+
+      if (firstValue === null) return 1;
+      if (secondValue === null) return -1;
+
+      const comparison =
+        sortBy === 'createdAt' || sortBy === 'lastLoginAt'
+          ? new Date(firstValue as string).getTime() - new Date(secondValue as string).getTime()
+          : String(firstValue).localeCompare(String(secondValue));
+
+      return descending ? -comparison : comparison;
+    });
+
+    const total = filteredUsers.length;
+    const totalPages = Math.ceil(total / limit);
+    const startIndex = (page - 1) * limit;
+
+    return HttpResponse.json(
+      ok({
+        users: filteredUsers
+          .slice(startIndex, startIndex + limit)
+          .map(({ id, fullName, email, city, country, createdAt, lastLoginAt }) => ({
+            id,
+            fullName,
+            email,
+            city,
+            country,
+            createdAt,
+            lastLoginAt,
+          })),
+        total,
+        page,
+        limit,
+        totalPages,
+      }),
+    );
+  }),
+
+  http.get('/admin/users/:id', async ({ request, params }) => {
+    await delay(300);
+
+    const authError = authorizeAdmin(request);
+
+    if (authError) {
+      return authError;
+    }
+
+    const id = Number(params.id);
+
+    const user = users.find((item) => item.id === id && item.role === 'USER');
+
+    if (!user) {
+      const response = fail(404, 'NOT_FOUND', 'User not found');
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    return HttpResponse.json(ok(getAdminUserDetails(user)));
+  }),
+
   http.get('/admin/dashboard', async ({ request }) => {
     await delay(400);
 

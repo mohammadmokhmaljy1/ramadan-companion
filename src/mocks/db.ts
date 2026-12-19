@@ -46,6 +46,58 @@ export const users: MockUser[] = [
   },
 ];
 
+const mockFirstNames = [
+  'Ahmed',
+  'Omar',
+  'Youssef',
+  'Adam',
+  'Ali',
+  'Ibrahim',
+  'Khalid',
+  'Zayd',
+  'Maryam',
+  'Fatima',
+  'Aisha',
+  'Noor',
+  'Sara',
+  'Layla',
+];
+
+const mockLastNames = [
+  'Hassan',
+  'Mohamed',
+  'Ali',
+  'Ibrahim',
+  'Khalil',
+  'Saleh',
+  'Abdullah',
+  'Mahmoud',
+];
+
+users.push(
+  ...Array.from({ length: 56 }, (_, index): MockUser => {
+    const id = index + 3;
+    const firstName = mockFirstNames[index % mockFirstNames.length];
+    const lastName = mockLastNames[index % mockLastNames.length];
+    const createdAt = new Date(Date.UTC(2026, 9, 1 + (index % 56), 8 + (index % 12)));
+
+    return {
+      id,
+      fullName: `${firstName} ${lastName}`,
+      email: `user${id}@example.com`,
+      password: 'Test1234',
+      role: 'USER',
+      preferredLanguage: index % 2 === 0 ? 'ar' : 'en',
+      onboardingCompleted: true,
+      createdAt: createdAt.toISOString(),
+      lastLoginAt:
+        index % 5 === 0
+          ? null
+          : new Date(createdAt.getTime() + (index % 7) * 60 * 60 * 1000).toISOString(),
+    };
+  }),
+);
+
 // Access Token -> User ID
 export const sessions = new Map<string, number>();
 // User ID -> Quran Plan
