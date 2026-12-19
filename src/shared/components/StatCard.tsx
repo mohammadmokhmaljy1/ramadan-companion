@@ -26,31 +26,52 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <Card
-      className={`rounded-xl border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--card-shadow)] ${className ?? ''}`}
+      className={
+        mobileStacked
+          ? `rounded-xl border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[var(--card-shadow)] ${className ?? ''}`
+          : undefined
+      }
     >
-      <CardContent className="p-4 sm:p-5">
+      <CardContent className={mobileStacked ? 'p-4 sm:p-5' : undefined}>
         <div
           className={
             mobileStacked
               ? 'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'
-              : 'flex items-start justify-between gap-2.5'
+              : 'flex items-center gap-3'
           }
         >
           <div
             className={
-              iconContainerClassName ??
-              'flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--primary-950)] text-[var(--primary-500)]'
+              mobileStacked
+                ? (iconContainerClassName ??
+                  'flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--primary-950)] text-[var(--primary-500)]')
+                : 'bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-lg'
             }
           >
             <Icon className="size-5" />
           </div>
-          <div className="w-full min-w-0 flex-1">
-            <p className="text-xs leading-snug font-medium break-words text-[var(--text-secondary)] sm:text-sm">
+
+          <div className={mobileStacked ? 'w-full min-w-0 flex-1' : 'min-w-0 flex-1'}>
+            <p
+              className={
+                mobileStacked
+                  ? 'text-xs leading-snug font-medium break-words text-[var(--text-secondary)] sm:text-sm'
+                  : 'text-muted-foreground text-sm'
+              }
+            >
               {label}
             </p>
-            <p className="mt-2.5 text-xl leading-none font-bold text-[var(--text-primary)] tabular-nums sm:text-2xl">
+
+            <p
+              className={
+                mobileStacked
+                  ? 'mt-2.5 text-xl leading-none font-bold text-[var(--text-primary)] tabular-nums sm:text-2xl'
+                  : 'text-foreground mt-1 text-xl font-bold'
+              }
+            >
               {value}
             </p>
+
             {description && <p className="mt-3 text-xs text-[var(--text-muted)]">{description}</p>}
           </div>
         </div>
@@ -58,7 +79,11 @@ export function StatCard({
         {progress !== undefined && (
           <Progress
             value={progress}
-            className="mt-3.5 h-1.5 bg-[var(--primary-950)] [&>div]:bg-[var(--primary-600)]"
+            className={
+              mobileStacked
+                ? 'mt-3.5 h-1.5 bg-[var(--primary-950)] [&>div]:bg-[var(--primary-600)]'
+                : 'mt-2'
+            }
           />
         )}
       </CardContent>
