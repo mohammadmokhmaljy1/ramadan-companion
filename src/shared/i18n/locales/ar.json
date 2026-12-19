@@ -449,6 +449,45 @@
         "title": "لا توجد أدعية",
         "description": "لم يتم العثور على أدعية مطابقة للبحث."
       }
+    },
+    "users": {
+      "title": "المستخدمون",
+      "description": "عرض المستخدمين المسجلين وإدارة بياناتهم ونشاطهم في رمضان.",
+      "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو المدينة...",
+      "rowsPerPage": "عدد المستخدمين في الصفحة",
+      "loadError": "تعذر تحميل المستخدمين.",
+      "noSearchResults": "لا يوجد مستخدمون يطابقون البحث.",
+      "empty": "لا يوجد مستخدمون مسجلون.",
+      "never": "لم يسجل الدخول من قبل",
+      "paginationSummary": "إجمالي {{total}} مستخدم · الصفحة {{page}} من {{totalPages}}",
+      "previous": "السابق",
+      "next": "التالي",
+      "detailsLoadError": "تعذر تحميل تفاصيل المستخدم",
+      "pagesRead": "صفحة",
+      "fastingDays": "يوم صيام",
+      "goals": "أهداف",
+      "columns": {
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "location": "المدينة / الدولة",
+        "joined": "تاريخ التسجيل",
+        "lastLogin": "آخر تسجيل دخول",
+        "detailsTitle": "تفاصيل المستخدم",
+        "back": "العودة",
+        "userInformation": "معلومات المستخدم",
+        "calculationMethod": "طريقة حساب الصلاة",
+        "hijriAdjustmentMinus": "يوم واحد قبل",
+        "hijriAdjustmentNone": "دون تعديل",
+        "hijriAdjustmentPlus": "يوم واحد بعد",
+        "arabic": "العربية",
+        "onboardingCompleted": "أكمل الإعداد",
+        "onboardingPending": "لم يكمل الإعداد",
+        "activityTitle": "النشاط في الموسم الحالي",
+        "notFound": "المستخدم غير موجود",
+        "preferredLanguage": "اللغة المفضلة",
+        "english": "الإنجليزية",
+        "hijriAdjustment": "تعديل التاريخ الهجري"
+      }
     }
   }
 }
