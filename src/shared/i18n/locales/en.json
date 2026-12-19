@@ -346,7 +346,6 @@
     "goalCompletedToday": "Well done! You completed your goal.",
     "details": "Details",
     "detailsDescription": "View your progress history for this goal",
-    "targetValue": "Target value",
     "totalProgress": "Total progress",
     "progressHistory": "Daily progress history",
     "noProgressHistory": "No progress has been recorded for this goal yet",
@@ -412,6 +411,41 @@
         "overlap": "This season conflicts with another season.",
         "hijriYearInvalid": "Please enter a valid Hijri year.",
         "startDateRequired": "Please select the season start date."
+      }
+    },
+    "duas": {
+      "title": "Daily Ramadan Duas",
+      "description": "Manage the daily duas for all 30 days in Arabic and English.",
+      "searchPlaceholder": "Search duas...",
+      "edit": "Edit dua",
+      "day": "Day",
+      "textAr": "Arabic text",
+      "textEn": "English translation",
+      "status": "Status",
+      "actions": "Actions",
+      "missing": "Missing",
+      "notAdded": "No dua added yet",
+      "completed": "Completed",
+      "form": {
+        "title": "Edit dua for day",
+        "description": "Update the dua text and its source in both languages.",
+        "textAr": "Arabic dua",
+        "textEn": "English dua",
+        "source": "Source",
+        "save": "Save changes"
+      },
+      "errors": {
+        "textArRequired": "Arabic dua text is required",
+        "textArMaxLength": "Dua text must not exceed 500 characters",
+        "loadFailed": "Failed to load duas",
+        "saveFailed": "Failed to save dua"
+      },
+      "messages": {
+        "updated": "Dua updated successfully"
+      },
+      "empty": {
+        "title": "No duas found",
+        "description": "No duas match your search."
       }
     }
   }

@@ -5,6 +5,7 @@ import { todayData } from './db';
 import { getAuthenticatedUser } from './auth.handlers';
 import { mockTimings } from './prayer-times.handlers';
 import { fail, ok } from './utils';
+import { mockDuas } from './duas';
 
 const prayerNames: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -58,12 +59,25 @@ export const todayHandlers = [
       });
     }
 
+    const ramadanDay = 12;
+    const currentDua = mockDuas.find((dua) => dua.ramadanDay === ramadanDay);
+
+    const language = request.headers.get('Accept-Language') ?? 'ar';
+    const isEnglish = language.toLowerCase().startsWith('en');
+
     return HttpResponse.json(
       ok({
         ...todayData,
         daysUntilRamadan: null,
         isRamadan: true,
-        ramadanDay: 12,
+        ramadanDay,
+        dua: currentDua?.textAr
+          ? {
+              ramadanDay,
+              text: isEnglish ? currentDua.textEn : currentDua.textAr,
+              source: currentDua.source || null,
+            }
+          : null,
         nextPrayer: getNextPrayer(),
       }),
     );
