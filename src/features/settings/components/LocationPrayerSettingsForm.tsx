@@ -67,20 +67,15 @@ export default function LocationPrayerSettingsForm() {
         </div>
 
         <PrayerCalculationFields />
-
         {saveSettings.isError && (
           <p role="alert" className="text-sm text-red-400">
-            {saveSettings.isError && (
-              <p role="alert" className="text-sm text-red-400">
-                {t('settings.locationError')}
-              </p>
-            )}
+            {t('settings.locationError')}
+          </p>
+        )}
 
-            {saveSettings.isSuccess && (
-              <p role="status" className="text-sm text-[#6CC4A1]">
-                {t('settings.locationSaved')}
-              </p>
-            )}
+        {saveSettings.isSuccess && (
+          <p role="status" className="text-sm text-[#6CC4A1]">
+            {t('settings.locationSaved')}
           </p>
         )}
 

@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 
 import { useChangePassword } from '@/features/settings/hooks/useChangePassword';
 import { passwordSchema, type PasswordFormValues } from '@/features/settings/schemas';
@@ -19,15 +20,20 @@ export default function ChangePasswordForm() {
   });
 
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? true;
+  const [isPasswordChanged, setIsPasswordChanged] = useState(false);
 
   const onSubmit = form.handleSubmit(async (values) => {
     form.clearErrors('currentPassword');
+
+    setIsPasswordChanged(false);
 
     try {
       await changePassword.mutateAsync({
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
       });
+
+      setIsPasswordChanged(true);
 
       form.reset();
     } catch (error) {
@@ -94,9 +100,9 @@ export default function ChangePasswordForm() {
         </p>
       )}
 
-      {changePassword.isError && !form.formState.errors.currentPassword && (
-        <p role="alert" className="text-xs text-red-400">
-          {t('settings.passwordError')}
+      {isPasswordChanged && (
+        <p role="status" className="text-xs text-[#6CC4A1]">
+          {t('settings.passwordChanged')}
         </p>
       )}
 

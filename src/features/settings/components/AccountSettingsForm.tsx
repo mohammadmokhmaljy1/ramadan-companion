@@ -92,12 +92,6 @@ export default function AccountSettingsForm() {
         </p>
       )}
 
-      {updateAccount.isSuccess && (
-        <p role="status" className="text-xs text-[#6CC4A1]">
-          {isArabic ? 'تم حفظ بيانات الحساب.' : 'Account details saved.'}
-        </p>
-      )}
-
       <div className="pt-1">
         <button
           type="submit"

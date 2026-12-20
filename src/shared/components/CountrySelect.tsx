@@ -114,7 +114,7 @@ export default function CountrySelect() {
 
         setLocationError(message);
       } else {
-        setLocationError(t('settings.locationError'));
+        setLocationError(t('settings.locationDetectionError'));
       }
     } finally {
       setIsLocating(false);
@@ -212,7 +212,7 @@ export default function CountrySelect() {
         className="inline-flex items-center gap-2 text-sm font-medium text-[#6CC4A1] transition-colors hover:text-[#8bd9b8] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <LocateFixed className="size-4" />
-        {t('settings.useMyLocation')}
+        {isLocating ? t('settings.detectingLocation') : t('settings.useMyLocation')}
       </button>
 
       {locationError && (
