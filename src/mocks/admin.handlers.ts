@@ -1,6 +1,11 @@
 import { delay, http, HttpResponse } from 'msw';
 
 import type { Season } from '@/features/today/types';
+import type {
+  AdminReminderType,
+  CreateAdminReminderTypePayload,
+  UpdateAdminReminderTypePayload,
+} from '@/features/admin/reminder-types/types';
 
 import { getAuthenticatedUser } from './auth.handlers';
 import {
@@ -32,6 +37,74 @@ const adminSeasons: Season[] = [
 
 // Season ID 1 is a fixed fixture for testing SEASON_HAS_DATA.
 const seasonIdsWithData = new Set([1]);
+const adminReminderTypes: AdminReminderType[] = [
+  {
+    id: 1,
+    code: 'SUHOOR',
+    nameAr: 'السحور',
+    nameEn: 'Suhoor',
+    defaultMinutesBefore: 45,
+    isActive: true,
+  },
+  {
+    id: 2,
+    code: 'IFTAR',
+    nameAr: 'الإفطار',
+    nameEn: 'Iftar',
+    defaultMinutesBefore: 15,
+    isActive: true,
+  },
+  {
+    id: 3,
+    code: 'FAJR',
+    nameAr: 'صلاة الفجر',
+    nameEn: 'Fajr Prayer',
+    defaultMinutesBefore: 10,
+    isActive: true,
+  },
+  {
+    id: 4,
+    code: 'DHUHR',
+    nameAr: 'صلاة الظهر',
+    nameEn: 'Dhuhr Prayer',
+    defaultMinutesBefore: 10,
+    isActive: true,
+  },
+  {
+    id: 5,
+    code: 'ASR',
+    nameAr: 'صلاة العصر',
+    nameEn: 'Asr Prayer',
+    defaultMinutesBefore: 10,
+    isActive: true,
+  },
+  {
+    id: 6,
+    code: 'MAGHRIB',
+    nameAr: 'صلاة المغرب',
+    nameEn: 'Maghrib Prayer',
+    defaultMinutesBefore: 10,
+    isActive: true,
+  },
+  {
+    id: 7,
+    code: 'ISHA',
+    nameAr: 'صلاة العشاء',
+    nameEn: 'Isha Prayer',
+    defaultMinutesBefore: 10,
+    isActive: true,
+  },
+  {
+    id: 8,
+    code: 'QURAN_WIRD',
+    nameAr: 'الورد القرآني',
+    nameEn: 'Quran Wird',
+    defaultMinutesBefore: 15,
+    isActive: false,
+  },
+];
+
+let nextReminderTypeId = 9;
 
 function authorizeAdmin(request: Request): Response | null {
   const user = getAuthenticatedUser(request);
@@ -546,5 +619,136 @@ export const adminHandlers = [
     adminSeasons.splice(seasonIndex, 1);
 
     return HttpResponse.json(ok(null));
+  }),
+  http.get('/admin/reminder-types', async ({ request }) => {
+    await delay(300);
+
+    const authError = authorizeAdmin(request);
+
+    if (authError) {
+      return authError;
+    }
+
+    return HttpResponse.json(ok(adminReminderTypes));
+  }),
+
+  http.post('/admin/reminder-types', async ({ request }) => {
+    await delay(300);
+
+    const authError = authorizeAdmin(request);
+
+    if (authError) {
+      return authError;
+    }
+
+    const payload = (await request.json()) as CreateAdminReminderTypePayload;
+
+    const isValid =
+      typeof payload.code === 'string' &&
+      /^[A-Z_]{2,20}$/.test(payload.code) &&
+      typeof payload.nameAr === 'string' &&
+      payload.nameAr.trim().length > 0 &&
+      typeof payload.nameEn === 'string' &&
+      payload.nameEn.trim().length > 0 &&
+      Number.isInteger(payload.defaultMinutesBefore) &&
+      payload.defaultMinutesBefore >= 0 &&
+      payload.defaultMinutesBefore <= 180;
+
+    if (!isValid) {
+      const response = fail(400, 'VALIDATION_ERROR', 'Invalid reminder type data');
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    const codeExists = adminReminderTypes.some((item) => item.code === payload.code);
+
+    if (codeExists) {
+      const response = fail(409, 'CONFLICT', 'Reminder type code already exists', [
+        { field: 'code', errors: ['Code already exists'] },
+      ]);
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    const reminderType: AdminReminderType = {
+      id: nextReminderTypeId++,
+      code: payload.code,
+      nameAr: payload.nameAr.trim(),
+      nameEn: payload.nameEn.trim(),
+      defaultMinutesBefore: payload.defaultMinutesBefore,
+      isActive: true,
+    };
+
+    adminReminderTypes.push(reminderType);
+
+    return HttpResponse.json(ok(reminderType), { status: 201 });
+  }),
+
+  http.patch('/admin/reminder-types/:id', async ({ request, params }) => {
+    await delay(300);
+
+    const authError = authorizeAdmin(request);
+
+    if (authError) {
+      return authError;
+    }
+
+    const id = Number(params.id);
+    const reminderTypeIndex = adminReminderTypes.findIndex((item) => item.id === id);
+
+    if (!Number.isInteger(id) || reminderTypeIndex === -1) {
+      const response = fail(404, 'NOT_FOUND', 'Reminder type not found');
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    const payload = (await request.json()) as UpdateAdminReminderTypePayload;
+
+    const isValid =
+      (payload.nameAr === undefined ||
+        (typeof payload.nameAr === 'string' && payload.nameAr.trim().length > 0)) &&
+      (payload.nameEn === undefined ||
+        (typeof payload.nameEn === 'string' && payload.nameEn.trim().length > 0)) &&
+      (payload.defaultMinutesBefore === undefined ||
+        (Number.isInteger(payload.defaultMinutesBefore) &&
+          payload.defaultMinutesBefore >= 0 &&
+          payload.defaultMinutesBefore <= 180)) &&
+      (payload.isActive === undefined || typeof payload.isActive === 'boolean');
+
+    if (!isValid) {
+      const response = fail(400, 'VALIDATION_ERROR', 'Invalid reminder type data');
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    const currentReminderType = adminReminderTypes[reminderTypeIndex]!;
+
+    const updatedReminderType: AdminReminderType = {
+      ...currentReminderType,
+      ...(payload.nameAr !== undefined && {
+        nameAr: payload.nameAr.trim(),
+      }),
+      ...(payload.nameEn !== undefined && {
+        nameEn: payload.nameEn.trim(),
+      }),
+      ...(payload.defaultMinutesBefore !== undefined && {
+        defaultMinutesBefore: payload.defaultMinutesBefore,
+      }),
+      ...(payload.isActive !== undefined && {
+        isActive: payload.isActive,
+      }),
+    };
+
+    adminReminderTypes[reminderTypeIndex] = updatedReminderType;
+
+    return HttpResponse.json(ok(updatedReminderType));
   }),
 ];

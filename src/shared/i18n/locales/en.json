@@ -487,6 +487,66 @@
         "activityTitle": "Current Season Activity",
         "arabic": "Arabic"
       }
+    },
+
+    "reminderTypes": {
+      "title": "Reminder Types",
+      "description": "Manage reminder types and their default settings",
+      "add": "Add Reminder Type",
+      "code": "Reminder Code",
+      "nameAr": "Arabic Name",
+      "nameEn": "English Name",
+      "defaultMinutesBefore": "Remind Before (Minutes)",
+      "status": "Status",
+      "actions": "Actions",
+      "minutesValue": "{{minutes}} minutes",
+      "edit": "Edit",
+      "toggleLabel": "Toggle {{name}}",
+      "newUsersOnly": "Changes apply to new users only",
+      "empty": {
+        "title": "No reminder types",
+        "description": "Add a new reminder type to get started"
+      },
+      "toggleConfirm": {
+        "title": "Confirm Status Change",
+        "description": "Are you sure you want to {{action}} the {{name}} reminder?",
+        "activate": "activate",
+        "deactivate": "deactivate",
+        "confirm": "Confirm"
+      },
+      "messages": {
+        "created": "Reminder type created successfully",
+        "updated": "Reminder type updated successfully",
+        "activated": "Reminder activated successfully",
+        "deactivated": "Reminder deactivated successfully"
+      },
+      "form": {
+        "createTitle": "Add Reminder Type",
+        "editTitle": "Edit Reminder Type",
+        "description": "Enter the reminder type details and default settings",
+        "code": "Code",
+        "nameAr": "Arabic Name",
+        "nameArPlaceholder": "Enter Arabic name",
+        "nameEn": "English Name",
+        "nameEnPlaceholder": "Enter English name",
+        "defaultMinutesBefore": "Reminder Lead Time (Minutes)",
+        "newUsersOnly": "These settings will apply to new users only",
+        "save": "Save"
+      },
+      "confirm": {
+        "title": "Confirm Changes",
+        "description": "Are you sure you want to save the changes to this reminder type?",
+        "confirm": "Confirm Save"
+      },
+      "errors": {
+        "loadFailed": "Failed to load reminder types",
+        "saveFailed": "Failed to save reminder type. Please try again",
+        "codeInvalid": "Code must contain only uppercase English letters and underscores, 2–20 characters",
+        "nameArRequired": "Arabic name is required",
+        "nameEnRequired": "English name is required",
+        "minutesInvalid": "Minutes must be an integer between 0 and 180",
+        "codeTaken": "This code is already in use"
+      }
     }
   }
 }
