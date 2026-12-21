@@ -351,5 +351,22 @@
     "noProgressHistory": "لا يوجد تقدم مسجل لهذا الهدف حتى الآن",
     "ramadanDay": "اليوم",
     "unableToLoadDetails": "تعذر تحميل تفاصيل الهدف"
+  },
+
+  "admin": {
+    "title": "لوحة التحكم",
+    "statistics": "إحصائيات التطبيق",
+    "usersTotal": "إجمالي المستخدمين",
+    "newUsersThisWeek": "مستخدمون جدد هذا الأسبوع",
+    "activeUsersToday": "المستخدمون النشطون اليوم",
+    "duasFilled": "الأدعية المكتملة",
+    "currentSeason": "الموسم الحالي",
+    "noActiveSeason": "لا يوجد موسم نشط حاليًا",
+    "createSeason": "إنشاء موسم",
+    "hijriYear": "السنة الهجرية",
+    "startDate": "تاريخ البداية",
+    "days": "عدد الأيام",
+    "signups": "تسجيلات المستخدمين",
+    "loadError": "تعذر تحميل بيانات لوحة التحكم"
   }
 }
