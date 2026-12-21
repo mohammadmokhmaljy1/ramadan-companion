@@ -3,7 +3,7 @@ import { Check, ChevronsUpDown, MapPin, LocateFixed } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { OnboardingFormValues } from '@/features/onboarding/components/OnboardingStepper';
+import type { LocationPrayerFormValues } from '@/shared/types/location-prayer';
 import { countries } from '@/shared/lib/countries';
 import { Button } from '@/shared/ui/button';
 import {
@@ -21,13 +21,13 @@ interface ReverseGeocodingResponse {
 }
 
 export default function CountrySelect() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const {
     watch,
     setValue,
     register,
     formState: { errors },
-  } = useFormContext<OnboardingFormValues>();
+  } = useFormContext<LocationPrayerFormValues>();
 
   const [open, setOpen] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -42,17 +42,13 @@ export default function CountrySelect() {
     ? isArabic
       ? selectedCountryData.nameAr
       : selectedCountryData.nameEn
-    : isArabic
-      ? 'اختر الدولة'
-      : 'Select country';
+    : t('settings.selectCountry');
 
   async function handleUseMyLocation() {
     setLocationError('');
 
     if (!navigator.geolocation) {
-      setLocationError(
-        isArabic ? 'المتصفح لا يدعم تحديد الموقع.' : 'Your browser does not support geolocation.',
-      );
+      setLocationError(t('settings.geolocationUnsupported'));
       return;
     }
 
@@ -105,38 +101,20 @@ export default function CountrySelect() {
       }
     } catch (error) {
       if (error instanceof Error && error.message === 'COUNTRY_NOT_SUPPORTED') {
-        setLocationError(
-          isArabic
-            ? 'الدولة المكتشفة غير متوفرة ضمن القائمة.'
-            : 'The detected country is not available in the country list.',
-        );
+        setLocationError(t('settings.countryNotSupported'));
       } else if (error instanceof Error && error.message === 'REVERSE_GEOCODING_FAILED') {
-        setLocationError(
-          isArabic
-            ? 'تعذّر تحديد الدولة. حاول مرة أخرى.'
-            : 'Unable to detect your country. Please try again.',
-        );
+        setLocationError(t('settings.reverseGeocodingFailed'));
       } else if (error instanceof GeolocationPositionError) {
         const message =
           error.code === error.PERMISSION_DENIED
-            ? isArabic
-              ? 'لم يتم السماح بالوصول إلى الموقع.'
-              : 'Location permission was denied.'
+            ? t('settings.locationPermissionDenied')
             : error.code === error.TIMEOUT
-              ? isArabic
-                ? 'انتهت مهلة تحديد الموقع. حاول مرة أخرى.'
-                : 'Location request timed out. Please try again.'
-              : isArabic
-                ? 'تعذّر الحصول على موقعك.'
-                : 'Unable to retrieve your location.';
+              ? t('settings.locationTimeout')
+              : t('settings.locationUnavailable');
 
         setLocationError(message);
       } else {
-        setLocationError(
-          isArabic
-            ? 'حدث خطأ أثناء تحديد الدولة. حاول مرة أخرى.'
-            : 'Something went wrong while detecting your country. Please try again.',
-        );
+        setLocationError(t('settings.locationDetectionError'));
       }
     } finally {
       setIsLocating(false);
@@ -146,7 +124,7 @@ export default function CountrySelect() {
   return (
     <div className="w-full space-y-2">
       <label htmlFor="country" className="block text-sm text-[#afc3ba]">
-        {isArabic ? 'الدولة' : 'Country'}
+        {t('settings.country')}
       </label>
 
       <input
@@ -182,14 +160,12 @@ export default function CountrySelect() {
         >
           <Command className="bg-transparent text-[#f4efe1]">
             <CommandInput
-              placeholder={isArabic ? 'ابحث عن دولة...' : 'Search country...'}
+              placeholder={t('settings.searchCountry')}
               className="border-[#21463c] text-[#f4efe1] placeholder:text-[#6f8c81]"
             />
 
             <CommandList>
-              <CommandEmpty className="text-[#afc3ba]">
-                {isArabic ? 'لم يتم العثور على دولة.' : 'No country found.'}
-              </CommandEmpty>
+              <CommandEmpty className="text-[#afc3ba]">{t('settings.noCountryFound')}</CommandEmpty>
 
               <CommandGroup>
                 {countries.map((country) => {
@@ -236,13 +212,7 @@ export default function CountrySelect() {
         className="inline-flex items-center gap-2 text-sm font-medium text-[#6CC4A1] transition-colors hover:text-[#8bd9b8] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <LocateFixed className="size-4" />
-        {isLocating
-          ? isArabic
-            ? 'جارٍ تحديد موقعك...'
-            : 'Detecting your location...'
-          : isArabic
-            ? 'استخدم موقعي'
-            : 'Use my location'}
+        {isLocating ? t('settings.detectingLocation') : t('settings.useMyLocation')}
       </button>
 
       {locationError && (
