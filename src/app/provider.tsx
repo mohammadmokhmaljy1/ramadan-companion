@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+import { toast } from 'sonner';
+
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Component, useEffect, useState, type ErrorInfo, type PropsWithChildren } from 'react';
-import { useTranslation } from 'react-i18next';
 import { AuthProvider } from '@/features/auth/context/AuthProvider';
 
 import { queryClient } from '@/shared/api/query-client';
@@ -60,6 +63,30 @@ function AuthAwareApp({ children }: PropsWithChildren) {
   );
 }
 
+function PwaUpdatePrompt() {
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker,
+  } = useRegisterSW();
+
+  useEffect(() => {
+    if (!needRefresh) return;
+
+    toast('A new version is available — Refresh', {
+      id: 'pwa-update',
+      duration: Infinity,
+      action: {
+        label: 'Refresh',
+        onClick: () => {
+          void updateServiceWorker(true);
+        },
+      },
+    });
+  }, [needRefresh, updateServiceWorker]);
+
+  return null;
+}
+
 export function AppProvider({ children }: PropsWithChildren) {
   const { i18n } = useTranslation();
   const [isMobile, setIsMobile] = useState(false);
@@ -89,6 +116,8 @@ export function AppProvider({ children }: PropsWithChildren) {
           <AuthAwareApp>{children}</AuthAwareApp>
         </AppErrorBoundary>
       </AuthProvider>
+
+      {!import.meta.env.DEV && <PwaUpdatePrompt />}
 
       <Toaster dir={direction} position={position} />
 
