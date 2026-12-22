@@ -5,6 +5,7 @@ import type { Season } from '@/features/today/types';
 import { getAuthenticatedUser } from './auth.handlers';
 import { todayData, users } from './db';
 import { fail, ok } from './utils';
+import { mockDuas } from './duas';
 
 interface SeasonPayload {
   hijriYear: number;
@@ -163,12 +164,86 @@ export const adminHandlers = [
       newUsersThisWeek: regularUsers.filter((item) => new Date(item.createdAt).getTime() >= weekAgo)
         .length,
       currentSeason: getCurrentSeason(),
-      duasFilled: 18,
-      duasTotal: 30,
+      duasFilled: mockDuas.filter((dua) => dua.textAr.trim().length > 0).length,
+      duasTotal: mockDuas.length,
       signupsByDay,
     };
 
     return HttpResponse.json(ok(dashboard));
+  }),
+
+  http.get('/admin/duas', async ({ request }) => {
+    await delay(300);
+
+    const authError = authorizeAdmin(request);
+
+    if (authError) {
+      return authError;
+    }
+
+    const search = new URL(request.url).searchParams.get('search')?.trim().toLocaleLowerCase();
+
+    const filteredDuas = search
+      ? mockDuas.filter((dua) =>
+          [dua.textAr, dua.textEn, dua.source].some((value) =>
+            value.toLocaleLowerCase().includes(search),
+          ),
+        )
+      : mockDuas;
+
+    return HttpResponse.json(ok(filteredDuas));
+  }),
+
+  http.put('/admin/duas/:ramadanDay', async ({ request, params }) => {
+    await delay(300);
+
+    const authError = authorizeAdmin(request);
+
+    if (authError) {
+      return authError;
+    }
+
+    const ramadanDay = Number(params.ramadanDay);
+    const duaIndex = mockDuas.findIndex((dua) => dua.ramadanDay === ramadanDay);
+
+    if (!Number.isInteger(ramadanDay) || duaIndex === -1) {
+      const response = fail(404, 'NOT_FOUND', 'Dua not found');
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    const payload = (await request.json()) as {
+      textAr?: unknown;
+      textEn?: unknown;
+      source?: unknown;
+    };
+
+    if (
+      typeof payload.textAr !== 'string' ||
+      !payload.textAr.trim() ||
+      payload.textAr.length > 500 ||
+      typeof payload.textEn !== 'string' ||
+      typeof payload.source !== 'string'
+    ) {
+      const response = fail(400, 'VALIDATION_ERROR', 'Invalid dua data');
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    const updatedDua = {
+      ramadanDay,
+      textAr: payload.textAr.trim(),
+      textEn: payload.textEn.trim(),
+      source: payload.source.trim(),
+    };
+
+    mockDuas[duaIndex] = updatedDua;
+
+    return HttpResponse.json(ok(updatedDua));
   }),
 
   http.get('/admin/seasons', async ({ request }) => {
