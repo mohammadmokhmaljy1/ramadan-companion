@@ -19,3 +19,15 @@ export interface NotificationSettings {
 export interface SaveNotificationSettingsPayload {
   reminders: NotificationReminder[];
 }
+
+export interface PushSubscriptionPayload {
+  endpoint: string;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+}
+
+export interface PushPublicKeyResponse {
+  publicKey: string;
+}

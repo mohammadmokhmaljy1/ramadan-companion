@@ -198,7 +198,21 @@
         "maghrib": "Maghrib prayer",
         "isha": "Isha prayer",
         "quranWird": "Quran wird"
-      }
+      },
+      "pushStatus": {
+        "unsupported": "Notifications are not supported by this browser",
+        "ios-install": "App installation required",
+        "denied": "Notification permission denied",
+        "enabled": "Notifications enabled",
+        "inactive": "Notifications disabled"
+      },
+      "pushPermissionDenied": "Permission was denied. You can enable notifications from your browser's site settings.",
+      "pushIosInstall": "Add the app to your Home Screen first, then open it from there to enable notifications.",
+      "enablePush": "Enable notifications",
+      "disablePush": "Disable notifications",
+      "sendTestNotification": "Send test notification",
+      "pushError": "The operation failed. Please try again.",
+      "testNotificationSent": "The test notification request was accepted."
     },
     "fullName": "Full name",
     "language": "App language",

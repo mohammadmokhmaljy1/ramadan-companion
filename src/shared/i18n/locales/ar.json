@@ -174,6 +174,9 @@
     "title": "الإعدادات",
     "account": "الحساب",
     "location": "الموقع والصلاة",
+    "country": "الدولة",
+    "calculationMethod": "طريقة حساب مواقيت الصلاة",
+    "hijriAdjustment": "تعديل التاريخ الهجري",
     "reminders": {
       "tab": "التذكيرات",
       "title": "إعدادات التذكيرات",
@@ -198,7 +201,21 @@
         "maghrib": "صلاة المغرب",
         "isha": "صلاة العشاء",
         "quranWird": "الورد القرآني"
-      }
+      },
+      "pushStatus": {
+        "unsupported": "هذا المتصفح لا يدعم الإشعارات",
+        "ios-install": "يتطلب تثبيت التطبيق",
+        "denied": "تم رفض إذن الإشعارات",
+        "enabled": "الإشعارات مفعّلة",
+        "inactive": "الإشعارات غير مفعّلة"
+      },
+      "pushPermissionDenied": "تم رفض الإذن. يمكنك تفعيل الإشعارات من إعدادات الموقع في المتصفح.",
+      "pushIosInstall": "أضف التطبيق إلى الشاشة الرئيسية أولاً، ثم افتحه من هناك لتفعيل الإشعارات.",
+      "enablePush": "تفعيل الإشعارات",
+      "disablePush": "إيقاف الإشعارات",
+      "sendTestNotification": "إرسال إشعار تجريبي",
+      "pushError": "تعذّر تنفيذ العملية. يرجى المحاولة مرة أخرى.",
+      "testNotificationSent": "تم قبول طلب إرسال الإشعار التجريبي."
     },
     "fullName": "الاسم الكامل",
     "language": "لغة التطبيق",
@@ -224,7 +241,6 @@
     "locationError": "تعذر تحديث إعدادات الموقع.",
     "logout": "تسجيل الخروج",
     "cityRequired": "المدينة مطلوبة.",
-    "country": "الدولة",
     "selectCountry": "اختر الدولة",
     "searchCountry": "ابحث عن دولة...",
     "noCountryFound": "لم يتم العثور على دولة.",
@@ -237,11 +253,9 @@
     "locationTimeout": "انتهت مهلة تحديد الموقع. حاول مرة أخرى.",
     "locationUnavailable": "تعذّر الحصول على موقعك.",
     "locationDetectionError": "حدث خطأ أثناء تحديد الدولة. حاول مرة أخرى.",
-    "calculationMethod": "طريقة حساب مواقيت الصلاة",
     "selectCalculationMethod": "اختر طريقة الحساب",
     "calculationMethodRequired": "يرجى اختيار طريقة الحساب",
     "calculationMethodsError": "تعذر تحميل طرق الحساب",
-    "hijriAdjustment": "تعديل التاريخ الهجري",
     "day": "يوم",
     "hijriAdjustmentDescription": "استخدم هذا التعديل إذا بدأت بداية رمضان في بلدك قبل أو بعد التقويم بيوم واحد."
   },
