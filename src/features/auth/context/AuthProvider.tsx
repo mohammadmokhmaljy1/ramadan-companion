@@ -7,6 +7,7 @@ import { clearAccessToken, setAccessToken } from '@/shared/api/token';
 import { queryClient } from '@/shared/api/query-client';
 import { restoreSession } from '@/shared/api/client';
 import { router } from '@/app/router';
+import { unsubscribeFromPush } from '@/features/notifications/push';
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
@@ -90,6 +91,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   };
 
   async function logout() {
+    try {
+      await unsubscribeFromPush();
+    } catch {
+      // Continue logout even if push unsubscription fails.
+    }
+
     try {
       await authApi.logout();
     } finally {
