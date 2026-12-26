@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@/shared/api/api-error';
 import type { ApiErrorDetail } from '@/shared/types/api';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 import {
   Dialog,
@@ -44,6 +45,7 @@ export function LogReadingDialog({
 }: LogReadingDialogProps) {
   const [open, setOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const isOnline = useOnlineStatus();
 
   const firstPage = lastPage + 1;
 
@@ -227,7 +229,7 @@ export function LogReadingDialog({
         </Button>
       </div>
 
-      <Button type="submit" className="w-full">
+      <Button type="submit" className="w-full" disabled={form.formState.isSubmitting || !isOnline}>
         {isArabic ? 'حفظ القراءة' : 'Save reading'}
       </Button>
     </form>

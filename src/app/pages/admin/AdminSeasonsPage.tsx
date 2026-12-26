@@ -15,6 +15,7 @@ import type { Season, SeasonPayload } from '@/features/admin/seasons/types';
 import { ApiError } from '@/shared/api/api-error';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { Button } from '@/shared/ui/button';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 function toLocalDate(value: string): Date {
   const [year = 0, month = 1, day = 1] = value.split('-').map(Number);
@@ -26,6 +27,7 @@ export default function AdminSeasonsPage() {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language.startsWith('ar');
   const translate = (key: string): string => t(key as never) as string;
+  const isOnline = useOnlineStatus();
 
   const seasonsQuery = useAdminSeasons();
   const dashboardQuery = useAdminDashboard();
@@ -333,6 +335,7 @@ export default function AdminSeasonsPage() {
           void handleDelete();
         }}
         isPending={deleteMutation.isPending}
+        isConfirmDisabled={!isOnline}
       />
     </div>
   );

@@ -10,25 +10,33 @@ import { useLogin } from '@/features/auth/hooks/useLogin';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { ApiError } from '@/shared/api/api-error';
 
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/shared/ui/form';
 
-export function LoginForm() {
+type LoginErrorKey = 'invalidCredentials' | 'loginRateLimit' | 'generic';
+
+type LoginFormProps = {
+  initialEmail?: string;
+  hideEmail?: boolean;
+};
+
+export function LoginForm({ initialEmail, hideEmail = false }: LoginFormProps) {
   const { t } = useTranslation();
   const { establishSession, user, status } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const loginMutation = useLogin();
+  const isOnline = useOnlineStatus();
 
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<LoginErrorKey | null>(null);
-  type LoginErrorKey = 'invalidCredentials' | 'loginRateLimit' | 'generic';
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema()),
     defaultValues: {
-      email: '',
+      email: initialEmail ?? '',
       password: '',
     },
   });
@@ -92,34 +100,35 @@ export function LoginForm() {
             {t(`errors.${loginError}`)}
           </p>
         )}
-        {/* Email */}
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem className="space-y-2">
-              <FormLabel className={labelClassName}>{t('auth.email')}</FormLabel>
 
-              <FormControl>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-[#6f8c81]" />
+        {!hideEmail && (
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className={labelClassName}>{t('auth.email')}</FormLabel>
 
-                  <Input
-                    type="email"
-                    placeholder={t('auth.email')}
-                    autoComplete="email"
-                    className={inputClassName}
-                    {...field}
-                  />
-                </div>
-              </FormControl>
+                <FormControl>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-[#6f8c81]" />
 
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                    <Input
+                      type="email"
+                      placeholder={t('auth.email')}
+                      autoComplete="email"
+                      className={inputClassName}
+                      {...field}
+                    />
+                  </div>
+                </FormControl>
 
-        {/* Password */}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+
         <FormField
           control={form.control}
           name="password"
@@ -156,14 +165,12 @@ export function LoginForm() {
           )}
         />
 
-        {/* Submit */}
         <Button
           type="submit"
           className="h-11 w-full rounded-xl bg-[#2a8c69] text-sm font-bold text-white transition-colors hover:bg-[#3fa580] disabled:opacity-60"
-          disabled={loginMutation.isPending}
+          disabled={loginMutation.isPending || !isOnline}
         >
           {loginMutation.isPending && <Loader2 className="size-5 animate-spin" />}
-
           {t('auth.login')}
         </Button>
       </form>

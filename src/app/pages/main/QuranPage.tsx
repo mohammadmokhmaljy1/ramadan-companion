@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/ui/dialog';
+import { ErrorState } from '@/shared/components/ErrorState';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -236,6 +237,7 @@ function PlanOverview({
             : 'Start your daily wird and keep the Quran close this Ramadan'}
         </p>
       </section>
+
       <Dialog
         open={isEditPlanOpen}
         onOpenChange={(open) => {
@@ -269,7 +271,6 @@ function PlanOverview({
             </DialogDescription>
           </DialogHeader>
 
-          {/* Target khatmas */}
           <div className="flex items-center justify-between gap-4 rounded-xl border border-[#315d50] bg-[#0a1c17]/70 p-3">
             <span className="text-sm font-medium text-[#f4efe1]">
               {isArabic ? 'عدد الختمات' : 'Target khatmas'}
@@ -302,7 +303,6 @@ function PlanOverview({
             </div>
           </div>
 
-          {/* Wird summary */}
           <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#315d50] bg-[#0a1c17]/70 p-3 text-center">
             <div className="space-y-2">
               <p className="text-xs text-[#afc3ba]">{isArabic ? 'الورد الحالي' : 'Current wird'}</p>
@@ -329,7 +329,6 @@ function PlanOverview({
             </div>
           </div>
 
-          {/* Preserved reading progress notice */}
           <div className="flex items-start gap-2 rounded-xl bg-[#4b401b] p-3 text-xs leading-6 text-[#e2be69]">
             <span className="shrink-0 text-base" aria-hidden="true">
               ⓘ
@@ -352,7 +351,6 @@ function PlanOverview({
             </p>
           )}
 
-          {/* Actions */}
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -387,6 +385,7 @@ function PlanOverview({
           </div>
         </DialogContent>
       </Dialog>
+
       <div className="mx-auto w-full max-w-2xl">
         <ReadingHistory />
       </div>
@@ -438,24 +437,23 @@ export default function QuranPage() {
   }
 
   if (planQuery.isError || todayQuery.isError || !today) {
+    const error = planQuery.error ?? todayQuery.error;
+
     return (
       <main dir={isArabic ? 'rtl' : 'ltr'} className="mx-auto w-full max-w-7xl p-6">
-        <div className="rounded-2xl border border-red-500/30 bg-[#11302a] p-6 text-center">
-          <p className="mb-4 text-sm text-red-300">
-            {isArabic ? 'تعذر تحميل بيانات خطة القرآن.' : 'Unable to load Quran plan data.'}
-          </p>
-
-          <button
-            type="button"
-            onClick={() => {
-              void planQuery.refetch();
-              void todayQuery.refetch();
-            }}
-            className="rounded-xl bg-[#d2a747] px-5 py-2 text-sm font-semibold text-[#0a1c17]"
-          >
-            {isArabic ? 'إعادة المحاولة' : 'Try again'}
-          </button>
-        </div>
+        <ErrorState
+          title={isArabic ? 'تعذر تحميل بيانات خطة القرآن' : 'Unable to load Quran plan data'}
+          description={
+            error?.message ??
+            (isArabic
+              ? 'لم نتمكن من تحميل بيانات القرآن. حاول مرة أخرى.'
+              : 'We could not load Quran data. Please try again.')
+          }
+          onRetry={() => {
+            void planQuery.refetch();
+            void todayQuery.refetch();
+          }}
+        />
       </main>
     );
   }
@@ -553,9 +551,7 @@ export default function QuranPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat label={isArabic ? 'إجمالي الصفحات' : 'Total pages'} value={totalPages} />
-
           <Stat label={isArabic ? 'الأيام المتبقية' : 'Days left'} value={daysLeft} />
-
           <Stat label={isArabic ? 'الصفحات يومياً' : 'Pages per day'} value={dailyWird} />
         </div>
 

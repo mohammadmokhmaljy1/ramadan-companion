@@ -27,6 +27,7 @@ import {
 } from '@/shared/ui/drawer';
 import { Input } from '@/shared/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 import type { Season, SeasonPayload } from '../types';
 
@@ -81,6 +82,7 @@ function SeasonFormContent({
   const { t, i18n } = useTranslation();
   const translate = (key: string): string => t(key as never) as string;
   const isArabic = i18n.language.startsWith('ar');
+  const isOnline = useOnlineStatus();
 
   const form = useForm<SeasonFormValues>({
     resolver: zodResolver(seasonSchema),
@@ -105,6 +107,9 @@ function SeasonFormContent({
     startDate && daysCount ? toDateString(addDays(toLocalDate(startDate), daysCount - 1)) : null;
 
   async function handleSubmit(values: SeasonFormValues) {
+    if (!isOnline) {
+      return;
+    }
     try {
       await onSubmit(values);
       onOpenChange(false);
@@ -300,7 +305,7 @@ function SeasonFormContent({
       <div className="flex items-center gap-3 pt-1">
         <Button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || !isOnline}
           className="bg-primary-700 hover:bg-primary-600 h-10 rounded-xl px-6 font-semibold text-white"
         >
           {isPending ? translate('common.saving') : translate('admin.seasons.form.save')}

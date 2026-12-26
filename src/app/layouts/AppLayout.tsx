@@ -6,6 +6,7 @@ import MainNavigation from '@/app/components/MainNavigation';
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/features/auth/context/useAuth';
+import { OfflineBanner } from '@/shared/components/OfflineBanner';
 
 export default function AppLayout() {
   const { t } = useTranslation();
@@ -22,6 +23,8 @@ export default function AppLayout() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
+        <OfflineBanner />
+
         <header className="border-border-subtle flex items-center justify-end gap-4 border-b p-4">
           <button
             type="button"

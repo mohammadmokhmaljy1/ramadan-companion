@@ -10,7 +10,8 @@
     "save": "Save",
     "cancel": "Cancel",
     "logout": "Logout",
-    "retry": "Retry"
+    "retry": "Retry",
+    "offline": "You are offline"
   },
   "auth": {
     "login": "Login",
@@ -26,6 +27,9 @@
     "registering": "Creating account...",
     "loginSubtitle": "Sign in to track your worship and daily activities wherever you are.",
     "sessionExpired": "Your session ended, please log in again.",
+    "sessionExpiredTitle": "Your session has expired",
+    "sessionExpiredDescription": "Your session has expired. Sign in again to continue. Your account data will not be lost.",
+    "loginWithAnotherAccount": "Sign in with another account",
     "validation": {
       "fullNameRequired": "Full name is required.",
       "fullNameMin": "Name must be at least 2 characters.",
@@ -108,7 +112,11 @@
     "internal": "A server error occurred. Please try again later.",
     "errorTitle": "Something went wrong",
     "errorDescription": "Unable to display this page. Please try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "serverErrorTitle": "An unexpected error occurred",
+    "serverErrorDescription": "Ramadan Companion could not connect to the service. Any data available on this device remains accessible.",
+    "viewSavedData": "View saved data",
+    "requestDetails": "Request details"
   },
   "playground": {
     "primaryEmerald": "Primary — Emerald",
