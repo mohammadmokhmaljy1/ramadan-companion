@@ -10,6 +10,7 @@ import { Card } from '@/shared/ui/card';
 import { Form, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Switch } from '@/shared/ui/switch';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { RamadanDayPicker } from './RamadanDayPicker';
 
 import {
@@ -100,6 +101,7 @@ export function WorshipLogForm({
   ];
 
   const completionCount = completionItems.filter(Boolean).length;
+  const isOnline = useOnlineStatus();
 
   const handleSubmit = async (formValues: WorshipFormValues) => {
     return onSubmit({
@@ -516,7 +518,7 @@ export function WorshipLogForm({
               <Button
                 type="submit"
                 className="min-w-40 bg-[#258c6a] text-white hover:bg-[#1d7659]"
-                disabled={isSaving || !form.formState.isDirty}
+                disabled={isSaving || !form.formState.isDirty || !isOnline}
               >
                 {isSaving
                   ? isArabic

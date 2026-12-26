@@ -77,7 +77,7 @@ export default function AdminUsersPage() {
     [urlSearch, sortParam, page, limit],
   );
 
-  const { data, isLoading, isFetching, isError } = useAdminUsers(params);
+  const { data, isLoading, isFetching, isError, refetch } = useAdminUsers(params);
 
   const columns = useMemo(
     () => createAdminUserColumns((key) => String(t(key as never)), language),
@@ -221,6 +221,10 @@ export default function AdminUsersPage() {
       {isError ? (
         <div className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-6 text-center">
           <p className="text-sm text-rose-400">{t('admin.users.loadError')}</p>
+
+          <Button type="button" variant="outline" className="mt-4" onClick={() => void refetch()}>
+            {t('common.retry')}
+          </Button>
         </div>
       ) : (
         <>

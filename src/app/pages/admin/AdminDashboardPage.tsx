@@ -10,7 +10,9 @@ import { getErrorMessage } from '@/shared/lib/get-error-message';
 
 export default function AdminDashboardPage() {
   const { t } = useTranslation();
-  const { data, isPending, isError, error, refetch } = useAdminDashboard();
+  const dashboardQuery = useAdminDashboard();
+  const { data, isPending, isError, error } = dashboardQuery;
+  const retryDashboard: () => Promise<unknown> = dashboardQuery.refetch;
 
   if (isPending) {
     return (
@@ -32,12 +34,20 @@ export default function AdminDashboardPage() {
       <ErrorState
         title={t('admin.loadError')}
         description={getErrorMessage(error, (key) => t(key as never))}
-        onRetry={() => void refetch()}
+        onRetry={() => void retryDashboard()}
       />
     );
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <ErrorState
+        title={t('errors.serverErrorTitle')}
+        description={t('errors.serverErrorDescription')}
+        onRetry={() => void retryDashboard()}
+      />
+    );
+  }
 
   const duasProgress = data.duasTotal > 0 ? (data.duasFilled / data.duasTotal) * 100 : 0;
 

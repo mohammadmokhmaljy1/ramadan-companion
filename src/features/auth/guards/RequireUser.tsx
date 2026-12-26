@@ -12,6 +12,10 @@ export default function RequireUser() {
   }
 
   if (status === 'guest' || !user) {
+    if (location.pathname === '/login' && location.search.includes('reason=expired')) {
+      return <Outlet />;
+    }
+
     const redirect = `${location.pathname}${location.search}`;
 
     return <Navigate to={`/login?redirect=${encodeURIComponent(redirect)}`} replace />;

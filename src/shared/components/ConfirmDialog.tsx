@@ -19,6 +19,7 @@ type ConfirmDialogProps = {
   cancelLabel: string;
   onConfirm: () => void;
   isPending?: boolean;
+  isConfirmDisabled?: boolean;
 };
 
 export function ConfirmDialog({
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   isPending = false,
+  isConfirmDisabled = false,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -47,7 +49,11 @@ export function ConfirmDialog({
           </AlertDialogCancel>
 
           <AlertDialogAction asChild>
-            <Button variant="destructive" disabled={isPending} onClick={onConfirm}>
+            <Button
+              variant="destructive"
+              disabled={isPending || isConfirmDisabled}
+              onClick={onConfirm}
+            >
               {confirmLabel}
             </Button>
           </AlertDialogAction>

@@ -11,14 +11,17 @@ import { ApiError } from '@/shared/api/api-error';
 import { applyServerErrors } from '@/shared/lib/apply-server-errors';
 import { useAuth } from '@/features/auth/context/useAuth';
 
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
+
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/shared/ui/form';
 
 export function RegisterForm() {
   const { t } = useTranslation();
   const { establishSession } = useAuth();
   const registerMutation = useRegister();
+  const isOnline = useOnlineStatus();
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -221,7 +224,7 @@ export function RegisterForm() {
         <Button
           type="submit"
           className="h-11 w-full rounded-xl bg-[#2a8c69] text-sm font-bold text-white transition-colors hover:bg-[#3fa580] disabled:opacity-60"
-          disabled={registerMutation.isPending}
+          disabled={registerMutation.isPending || !isOnline}
         >
           {registerMutation.isPending && <Loader2 className="size-5 animate-spin" />}
 

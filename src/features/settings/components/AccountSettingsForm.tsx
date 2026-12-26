@@ -7,10 +7,13 @@ import { useAuth } from '@/features/auth/context/useAuth';
 import { useUpdateAccount } from '@/features/settings/hooks/useUpdateAccount';
 import { accountSchema, type AccountFormValues } from '@/features/settings/schemas';
 
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
+
 export default function AccountSettingsForm() {
   const { user } = useAuth();
   const { i18n, t } = useTranslation();
   const updateAccount = useUpdateAccount();
+  const isOnline = useOnlineStatus();
 
   const form = useForm<AccountFormValues>({
     resolver: zodResolver(accountSchema),
@@ -95,7 +98,7 @@ export default function AccountSettingsForm() {
       <div className="pt-1">
         <button
           type="submit"
-          disabled={updateAccount.isPending || !form.formState.isDirty}
+          disabled={updateAccount.isPending || !form.formState.isDirty || !isOnline}
           className="h-10 rounded-xl bg-[#2f8f6b] px-5 text-sm font-medium text-[#f4efe1] transition-colors hover:bg-[#37a179] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {updateAccount.isPending ? t('common.loading') : t('common.save')}

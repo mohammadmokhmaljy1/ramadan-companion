@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/ui/button';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 function groupLogsByRamadanDay(logs: QuranReadingLog[]) {
   const groups = new Map<number, QuranReadingLog[]>();
@@ -32,9 +33,10 @@ export function ReadingHistory() {
   const { data: logs, isPending, isError, refetch } = useQuranReadingLogs();
 
   const deleteMutation = useDeleteQuranReadingLog();
+  const isOnline = useOnlineStatus();
 
   function handleDelete() {
-    if (!selectedLog) {
+    if (!selectedLog || !isOnline) {
       return;
     }
 
@@ -112,7 +114,7 @@ export function ReadingHistory() {
                       size="icon"
                       className="text-destructive size-9"
                       aria-label={t('quran.deleteLog')}
-                      disabled={deleteMutation.isPending}
+                      disabled={deleteMutation.isPending || !isOnline}
                       onClick={() => setSelectedLog(log)}
                     >
                       <Trash2 className="size-4" />
@@ -138,6 +140,7 @@ export function ReadingHistory() {
         cancelLabel={t('common.cancel')}
         onConfirm={handleDelete}
         isPending={deleteMutation.isPending}
+        isConfirmDisabled={!isOnline}
       />
     </section>
   );

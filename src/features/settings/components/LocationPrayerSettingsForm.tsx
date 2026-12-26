@@ -6,10 +6,13 @@ import PrayerCalculationFields from '@/shared/components/PrayerCalculationFields
 import { useLocationPrayerForm } from '@/features/settings/hooks/useLocationPrayerForm';
 import { useSaveLocationPrayerSettings } from '@/features/settings/hooks/useSaveLocationPrayerSettings';
 
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
+
 export default function LocationPrayerSettingsForm() {
   const { i18n, t } = useTranslation();
   const { form, isLoading, isError, refetch } = useLocationPrayerForm();
   const saveSettings = useSaveLocationPrayerSettings();
+  const isOnline = useOnlineStatus();
 
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? true;
 
@@ -87,7 +90,7 @@ export default function LocationPrayerSettingsForm() {
 
         <button
           type="submit"
-          disabled={saveSettings.isPending || !form.formState.isDirty}
+          disabled={saveSettings.isPending || !form.formState.isDirty || !isOnline}
           className="h-11 rounded-xl bg-[#3fa580] px-6 font-medium text-[#0a1c17] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saveSettings.isPending ? t('common.loading') : t('common.save')}

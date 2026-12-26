@@ -55,7 +55,9 @@ function ProgressSkeleton() {
 
 export default function HomePage() {
   const { user } = useAuth();
-  const { data, isPending, isError, error, refetch } = useToday();
+  const todayQuery = useToday();
+  const { data, isPending, isError, error } = todayQuery;
+  const retryToday: () => Promise<unknown> = todayQuery.refetch;
   const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
 
@@ -95,14 +97,26 @@ export default function HomePage() {
           title={isArabic ? 'تعذر تحميل بيانات اليوم' : 'Unable to load today data'}
           description={error.message}
           onRetry={() => {
-            void refetch();
+            void retryToday();
           }}
         />
       </main>
     );
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <main className="mx-auto w-full max-w-7xl p-5 sm:p-8" dir={isArabic ? 'rtl' : 'ltr'}>
+        <ErrorState
+          title={t('errors.serverErrorTitle')}
+          description={t('errors.serverErrorDescription')}
+          onRetry={() => {
+            void retryToday();
+          }}
+        />
+      </main>
+    );
+  }
 
   const { summary } = data;
 
@@ -158,7 +172,7 @@ export default function HomePage() {
             <NextPrayerCard
               nextPrayer={data.nextPrayer}
               onCountdownComplete={() => {
-                void refetch();
+                void retryToday();
               }}
             />
           ) : (

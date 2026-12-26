@@ -6,9 +6,12 @@ import { useState } from 'react';
 import { useChangePassword } from '@/features/settings/hooks/useChangePassword';
 import { passwordSchema, type PasswordFormValues } from '@/features/settings/schemas';
 
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
+
 export default function ChangePasswordForm() {
   const { i18n, t } = useTranslation();
   const changePassword = useChangePassword();
+  const isOnline = useOnlineStatus();
 
   const form = useForm<PasswordFormValues>({
     resolver: zodResolver(passwordSchema),
@@ -109,7 +112,7 @@ export default function ChangePasswordForm() {
       <div className="pt-1">
         <button
           type="submit"
-          disabled={changePassword.isPending}
+          disabled={changePassword.isPending || !isOnline}
           className="h-10 rounded-xl border border-[#245244] bg-[#13332b] px-4 text-sm font-medium text-[#e6efe9] transition-colors hover:bg-[#194238] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {changePassword.isPending ? t('common.loading') : t('settings.savePassword')}

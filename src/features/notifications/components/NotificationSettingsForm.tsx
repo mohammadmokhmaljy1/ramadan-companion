@@ -14,6 +14,7 @@ import {
 import { useNotificationSettingsForm } from '@/features/notifications/hooks/useNotificationSettingsForm';
 import { useSaveNotificationSettings } from '@/features/notifications/hooks/useSaveNotificationSettings';
 import { Switch } from '@/shared/ui/switch';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 const MINUTES_OPTIONS = [0, 5, 10, 15, 30, 45, 60, 90, 120];
 
@@ -35,6 +36,7 @@ export default function NotificationSettingsForm() {
   const { form, reminderTypes, isLoading, isError, refetch } = useNotificationSettingsForm();
 
   const saveSettings = useSaveNotificationSettings();
+  const isOnline = useOnlineStatus();
 
   const [pushStatus, setPushStatus] = useState<PushStatus>('inactive');
   const [isPushLoading, setIsPushLoading] = useState(false);
@@ -246,7 +248,7 @@ export default function NotificationSettingsForm() {
               <button
                 type="button"
                 onClick={() => void sendTest()}
-                disabled={isTestLoading || isPushLoading}
+                disabled={isTestLoading || isPushLoading || !isOnline}
                 className="h-10 rounded-xl border border-[#367b65] px-4 text-sm font-medium text-[#6cc4a1] transition-colors hover:bg-[#173b33] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isTestLoading ? t('common.loading') : t('settings.reminders.sendTestNotification')}
@@ -255,7 +257,7 @@ export default function NotificationSettingsForm() {
               <button
                 type="button"
                 onClick={() => void disablePush()}
-                disabled={isPushLoading || isTestLoading}
+                disabled={isPushLoading || isTestLoading || !isOnline}
                 className="h-10 rounded-xl border border-[#806b38] px-4 text-sm font-medium text-[#e2be69] transition-colors hover:bg-[#3b321d] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isPushLoading ? t('common.loading') : t('settings.reminders.disablePush')}
@@ -267,7 +269,7 @@ export default function NotificationSettingsForm() {
             <button
               type="button"
               onClick={() => void enablePush()}
-              disabled={isPushLoading}
+              disabled={isPushLoading || !isOnline}
               className="h-10 rounded-xl bg-[#3fa580] px-5 text-sm font-medium text-[#0a1c17] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isPushLoading ? t('common.loading') : t('settings.reminders.enablePush')}
@@ -410,7 +412,7 @@ export default function NotificationSettingsForm() {
         <div className="flex justify-end border-t border-[#21463c] pt-4">
           <button
             type="submit"
-            disabled={saveSettings.isPending || !form.formState.isDirty}
+            disabled={saveSettings.isPending || !form.formState.isDirty || !isOnline}
             className="h-11 rounded-xl bg-[#3fa580] px-6 font-medium text-[#0a1c17] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saveSettings.isPending ? t('common.loading') : t('common.save')}
