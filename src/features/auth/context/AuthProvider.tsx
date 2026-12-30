@@ -69,7 +69,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setStatus('guest');
       queryClient.clear();
 
-      void router.navigate('/login?reason=expired', {
+      const currentLocation = router.state.location;
+      const redirect = `${currentLocation.pathname}${currentLocation.search}${currentLocation.hash}`;
+
+      void router.navigate(`/login?reason=expired&redirect=${encodeURIComponent(redirect)}`, {
         replace: true,
       });
     }
