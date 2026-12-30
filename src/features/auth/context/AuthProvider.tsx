@@ -109,10 +109,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }
 
-  function completeOnboarding() {
-    setUser((currentUser) =>
-      currentUser ? { ...currentUser, onboardingCompleted: true } : currentUser,
-    );
+  async function completeOnboarding(): Promise<void> {
+    const currentUser = await authApi.me();
+    setUser(currentUser);
   }
 
   return (

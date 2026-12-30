@@ -1,4 +1,5 @@
 import { apiGet, apiPut } from '@/shared/api/api-helpers';
+import { ApiError } from '@/shared/api/api-error';
 
 export interface CalculationMethod {
   id: number;
@@ -21,8 +22,16 @@ export function getCalculationMethods() {
   return apiGet<CalculationMethod[]>('/lookups/calculation-methods');
 }
 
-export function getLocationPrayerSettings() {
-  return apiGet<LocationPrayerSettings>('/me/settings');
+export async function getLocationPrayerSettings(): Promise<LocationPrayerSettings | null> {
+  try {
+    return await apiGet<LocationPrayerSettings>('/me/settings');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+
+    throw error;
+  }
 }
 
 export function saveLocationPrayerSettings(payload: LocationPrayerSettingsPayload) {

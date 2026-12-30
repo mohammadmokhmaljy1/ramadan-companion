@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { applyServerErrors } from '@/shared/lib/apply-server-errors';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { saveOnboardingSettings } from '@/features/onboarding/api';
 import type { OnboardingSettingsPayload } from '@/features/onboarding/api';
 import { queryClient } from '@/shared/api/query-client';
-import { ApiError } from '@/shared/api/api-error';
 import type { LocationPrayerFormValues } from '@/shared/types/location-prayer';
 
 export type OnboardingFormValues = LocationPrayerFormValues;
@@ -76,7 +76,7 @@ export default function OnboardingStepper({ steps }: OnboardingStepperProps) {
     mutationFn: (payload: OnboardingSettingsPayload) => saveOnboardingSettings(payload),
 
     onSuccess: async () => {
-      completeOnboarding();
+      await completeOnboarding();
 
       await queryClient.invalidateQueries({
         queryKey: ['today'],
@@ -88,14 +88,7 @@ export default function OnboardingStepper({ steps }: OnboardingStepperProps) {
     },
 
     onError: (error: Error) => {
-      if (error instanceof ApiError && error.status === 400 && error.code === 'VALIDATION_ERROR') {
-        methods.setError('city', {
-          type: 'server',
-          message: isArabic
-            ? 'اسم المدينة غير صالح. يرجى التحقق منه.'
-            : 'Invalid city. Please check the city name.',
-        });
-
+      if (applyServerErrors(methods, error)) {
         setStep(1);
       }
     },
