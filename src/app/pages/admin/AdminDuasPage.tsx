@@ -10,6 +10,7 @@ import type { Dua, DuaPayload } from '@/features/admin/duas/types';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
+import { ErrorState } from '@/shared/components/ErrorState';
 
 export default function AdminDuasPage() {
   const { t, i18n } = useTranslation();
@@ -95,16 +96,13 @@ export default function AdminDuasPage() {
           {translate('common.loading')}
         </div>
       ) : duasQuery.isError && !duasQuery.data ? (
-        <div className="rounded-2xl border border-[#1c3a31] bg-[#0d261f] p-8 text-center">
-          <p className="text-sm text-rose-400">{translate('admin.duas.errors.loadFailed')}</p>
-          <Button
-            variant="outline"
-            className="mt-4 border-[#24473c] bg-[#122e26] text-[#dcebe4] hover:bg-[#193d33]"
-            onClick={() => void duasQuery.refetch()}
-          >
-            {translate('common.retry')}
-          </Button>
-        </div>
+        <ErrorState
+          title={translate('errors.serverErrorTitle')}
+          description={translate('admin.duas.errors.loadFailed')}
+          onRetry={() => {
+            void duasQuery.refetch();
+          }}
+        />
       ) : duas.length === 0 ? (
         <div className="rounded-2xl border border-[#1c3a31] bg-[#0d261f] p-10 text-center">
           <BookOpen className="mx-auto size-10 text-[#6e8d82]" />
@@ -116,6 +114,12 @@ export default function AdminDuasPage() {
           {duasQuery.isFetching && (
             <p className="text-xs text-[#7d9c91]" aria-live="polite">
               {translate('common.loading')}
+            </p>
+          )}
+
+          {duasQuery.isError && (
+            <p role="status" className="text-sm text-amber-300">
+              {translate('admin.duas.errors.loadFailed')}
             </p>
           )}
 

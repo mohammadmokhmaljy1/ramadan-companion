@@ -16,6 +16,7 @@ import type {
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { Button } from '@/shared/ui/button';
 import { Switch } from '@/shared/ui/switch';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 interface ToggleTarget {
   reminderType: AdminReminderType;
@@ -35,6 +36,7 @@ export default function AdminRemindersPage() {
   const [toggleTarget, setToggleTarget] = useState<ToggleTarget | null>(null);
 
   const reminderTypes = reminderTypesQuery.data ?? [];
+  const isOnline = useOnlineStatus();
 
   const openCreateDialog = () => {
     setSelectedReminderType(null);
@@ -68,7 +70,7 @@ export default function AdminRemindersPage() {
   };
 
   const handleToggle = async () => {
-    if (!toggleTarget) {
+    if (!toggleTarget || !isOnline) {
       return;
     }
 
@@ -97,7 +99,7 @@ export default function AdminRemindersPage() {
   const renderSwitch = (reminderType: AdminReminderType) => (
     <Switch
       checked={reminderType.isActive}
-      disabled={updateMutation.isPending}
+      disabled={updateMutation.isPending || !isOnline}
       onCheckedChange={(checked) =>
         setToggleTarget({
           reminderType,
@@ -431,6 +433,7 @@ export default function AdminRemindersPage() {
           void handleToggle();
         }}
         isPending={updateMutation.isPending}
+        isConfirmDisabled={!isOnline}
       />
     </div>
   );

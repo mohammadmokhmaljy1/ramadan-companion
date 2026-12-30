@@ -21,6 +21,7 @@ import {
   DrawerTitle,
 } from '@/shared/ui/drawer';
 import { Input } from '@/shared/ui/input';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 import type { Dua, DuaPayload } from '../types';
 
@@ -62,6 +63,7 @@ function useIsMobile(): boolean {
 function DuaFormContent({ dua, onOpenChange, onSubmit }: Omit<DuaFormDialogProps, 'open'>) {
   const { t } = useTranslation();
   const translate = (key: string): string => t(key as never) as string;
+  const isOnline = useOnlineStatus();
 
   const form = useForm<DuaFormValues>({
     resolver: zodResolver(duaSchema),
@@ -78,6 +80,10 @@ function DuaFormContent({ dua, onOpenChange, onSubmit }: Omit<DuaFormDialogProps
   });
 
   async function handleSubmit(values: DuaFormValues) {
+    if (!isOnline) {
+      return;
+    }
+
     await onSubmit(values);
     onOpenChange(false);
   }
@@ -166,7 +172,7 @@ function DuaFormContent({ dua, onOpenChange, onSubmit }: Omit<DuaFormDialogProps
       <div className="flex items-center justify-start gap-2.5 pt-2">
         <Button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || !isOnline}
           className="h-10 rounded-lg border border-[#34b482]/40 bg-[#278f66] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2fa376]"
         >
           {isPending ? translate('common.saving') : translate('admin.duas.form.save')}

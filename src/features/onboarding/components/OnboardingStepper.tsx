@@ -10,6 +10,9 @@ import { saveOnboardingSettings } from '@/features/onboarding/api';
 import type { OnboardingSettingsPayload } from '@/features/onboarding/api';
 import { queryClient } from '@/shared/api/query-client';
 import { ApiError } from '@/shared/api/api-error';
+
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
+
 import type { LocationPrayerFormValues } from '@/shared/types/location-prayer';
 
 export type OnboardingFormValues = LocationPrayerFormValues;
@@ -32,6 +35,7 @@ export default function OnboardingStepper({ steps }: OnboardingStepperProps) {
 
   const stepParam = searchParams.get('step');
   const parsedStep = stepParam === null ? 1 : Number(stepParam);
+  const isOnline = useOnlineStatus();
 
   const currentStep =
     Number.isInteger(parsedStep) && parsedStep >= 1 && parsedStep <= steps.length ? parsedStep : 1;
@@ -246,7 +250,7 @@ export default function OnboardingStepper({ steps }: OnboardingStepperProps) {
               <button
                 type="button"
                 onClick={handleBack}
-                disabled={saveMutation.isPending}
+                disabled={saveMutation.isPending || !isOnline}
                 className="text-primary-500 hover:bg-secondary min-h-11 rounded-xl px-5 text-[13px] font-semibold transition-colors disabled:opacity-50"
               >
                 {isArabic ? 'رجوع' : 'Back'}

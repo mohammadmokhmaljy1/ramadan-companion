@@ -139,10 +139,6 @@ export default function WorshipPage() {
     );
   }
 
-  if (!worshipQuery.data || !reasonsQuery.data) {
-    return null;
-  }
-
   return (
     <main
       className="mx-auto w-full max-w-5xl space-y-6 p-5 pb-28 sm:p-8"

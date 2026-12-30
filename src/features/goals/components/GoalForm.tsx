@@ -1,6 +1,7 @@
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { z } from 'zod';
 
 import type { Goal, GoalType, CreateGoalPayload } from '../types';
@@ -29,6 +30,7 @@ export function GoalForm({ initialValues, onSubmit, onCancel, isPending = false 
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language.startsWith('ar');
   const isEditing = Boolean(initialValues);
+  const isOnline = useOnlineStatus();
 
   const {
     control,
@@ -200,7 +202,7 @@ export function GoalForm({ initialValues, onSubmit, onCancel, isPending = false 
         <button
           type="button"
           onClick={onCancel}
-          disabled={isPending}
+          disabled={isPending || !isOnline}
           className="rounded-xl border border-[#315b4e] px-6 py-3 text-sm font-medium text-[#d5e0d9] transition-colors hover:bg-[#21463c] disabled:opacity-60"
         >
           {t('goals.cancel')}

@@ -12,6 +12,8 @@ import { unsubscribeFromPush } from '@/features/notifications/push';
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<AuthStatus>('loading');
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [expiredEmail, setExpiredEmail] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -57,12 +59,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     function handleSessionExpired() {
+      const previousEmail = user?.email ?? null;
+
+      setSessionExpired(true);
+      setExpiredEmail(previousEmail);
+
       clearAccessToken();
       setUser(null);
       setStatus('guest');
       queryClient.clear();
 
-      void router.navigate('/login?reason=expired');
+      const currentLocation = router.state.location;
+      const redirect = `${currentLocation.pathname}${currentLocation.search}${currentLocation.hash}`;
+
+      void router.navigate(`/login?reason=expired&redirect=${encodeURIComponent(redirect)}`, {
+        replace: true,
+      });
     }
 
     window.addEventListener('auth:session-expired', handleSessionExpired);
@@ -70,7 +82,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => {
       window.removeEventListener('auth:session-expired', handleSessionExpired);
     };
-  }, []);
+  }, [user]);
+
+  function clearSessionExpired() {
+    setSessionExpired(false);
+    setExpiredEmail(null);
+  }
 
   async function login(email: string, password: string) {
     const response = await authApi.login({ email, password });
@@ -84,6 +101,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setAccessToken(response.accessToken);
     setUser(response.user);
     setStatus('authenticated');
+    clearSessionExpired();
   }
 
   const updateUser = (updatedUser: User) => {
@@ -117,7 +135,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   return (
     <AuthContext.Provider
-      value={{ user, status, login, logout, establishSession, updateUser, completeOnboarding }}
+      value={{
+        user,
+        status,
+        sessionExpired,
+        expiredEmail,
+        clearSessionExpired,
+        login,
+        logout,
+        establishSession,
+        updateUser,
+        completeOnboarding,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -111,6 +111,10 @@ export default function ReportsPage() {
 
   const worshipLogs = worshipQueries.map((query) => query.data);
 
+  const isWorshipLoading = worshipQueries.some((query) => query.isPending);
+  const failedWorshipQueries = worshipQueries.filter((query) => query.isError);
+  const isWorshipError = failedWorshipQueries.length > 0;
+
   const periodDays = selectedRange === 'daily' ? 1 : selectedRange === 'weekly' ? 7 : 30;
 
   const tarawihNights = worshipLogs.filter((log) => (log?.tarawihRakats ?? 0) > 0).length;
@@ -352,15 +356,37 @@ export default function ReportsPage() {
           className="h-full min-h-[164px]"
         />
 
-        <StatCard
-          icon={MoonStar}
-          label={isArabic ? 'التراويح' : 'Tarawih'}
-          value={tarawihValue}
-          description={t('reports.tarawihDescription')}
-          mobileStacked
-          className="h-full min-h-[164px]"
-          iconContainerClassName="bg-[var(--info-700)] text-[var(--info-300)] border border-[var(--info-300)]/20 flex size-10 shrink-0 items-center justify-center rounded-xl"
-        />
+        {isWorshipError ? (
+          <div className="flex min-h-[164px] flex-col justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
+            <p className="text-sm text-[var(--text-secondary)]">
+              {t('errors.serverErrorDescription')}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                failedWorshipQueries.forEach((query) => {
+                  void query.refetch();
+                });
+              }}
+              className="mt-3 self-start text-sm font-medium text-[var(--gold-500)] hover:underline"
+            >
+              {t('common.retry')}
+            </button>
+          </div>
+        ) : isWorshipLoading ? (
+          <Skeleton className="h-[164px] w-full rounded-xl" />
+        ) : (
+          <StatCard
+            icon={MoonStar}
+            label={isArabic ? 'التراويح' : 'Tarawih'}
+            value={tarawihValue}
+            description={t('reports.tarawihDescription')}
+            mobileStacked
+            className="h-full min-h-[164px]"
+            iconContainerClassName="bg-[var(--info-700)] text-[var(--info-300)] border border-[var(--info-300)]/20 flex size-10 shrink-0 items-center justify-center rounded-xl"
+          />
+        )}
 
         {/* البطاقات الإضافية الخاصة بالتقرير الشهري حسب تصميم Figma */}
         {selectedRange === 'monthly' && (
@@ -515,7 +541,22 @@ export default function ReportsPage() {
               {t('reports.goals')}
             </h2>
 
-            {goalsQuery.data?.filter((goal) => !goal.isArchived).length ? (
+            {goalsQuery.isPending ? (
+              <Skeleton className="h-20 w-full" />
+            ) : goalsQuery.isError ? (
+              <div className="space-y-3">
+                <p className="text-sm text-[var(--text-muted)]">
+                  {t('errors.serverErrorDescription')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void goalsQuery.refetch()}
+                  className="text-sm font-medium text-[var(--gold-500)] hover:underline"
+                >
+                  {t('common.retry')}
+                </button>
+              </div>
+            ) : goalsQuery.data?.filter((goal) => !goal.isArchived).length ? (
               <div className="space-y-4">
                 {goalsQuery.data
                   .filter((goal) => !goal.isArchived)
@@ -679,7 +720,6 @@ export default function ReportsPage() {
                     />
                   }
                 />
-
                 <Area
                   type="monotone"
                   dataKey="worshipCompletion"

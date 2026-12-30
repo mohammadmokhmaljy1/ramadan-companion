@@ -10,7 +10,8 @@
     "save": "حفظ",
     "cancel": "إلغاء",
     "logout": "تسجيل الخروج",
-    "retry": "إعادة المحاولة"
+    "retry": "إعادة المحاولة",
+    "offline": "أنت غير متصل بالإنترنت"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -26,6 +27,9 @@
     "registering": "جارٍ إنشاء الحساب...",
     "loginSubtitle": "سجّل دخولك لتتابع خدمتك وعباداتك من حيث توقفت.",
     "sessionExpired": "انتهت جلستك، يرجى تسجيل الدخول مرة أخرى.",
+    "sessionExpiredTitle": "انتهت جلستك",
+    "sessionExpiredDescription": "انتهت صلاحية جلستك. سجّل الدخول مجددًا للمتابعة، لن تفقد بيانات حسابك.",
+    "loginWithAnotherAccount": "تسجيل الدخول بحساب آخر",
     "validation": {
       "fullNameRequired": "الاسم مطلوب.",
       "fullNameMin": "يجب ألا يقل الاسم عن حرفين.",
@@ -108,7 +112,11 @@
     "internal": "حدث خطأ في الخادم. يرجى المحاولة لاحقاً.",
     "errorTitle": "حدث خطأ",
     "errorDescription": "تعذر عرض الصفحة. يرجى المحاولة مرة أخرى.",
-    "retry": "حاول مرة أخرى"
+    "retry": "حاول مرة أخرى",
+    "serverErrorTitle": "حدث خطأ غير متوقع",
+    "serverErrorDescription": "لم تستجب خدمة رفيق رمضان. لا تزال البيانات المتاحة على هذا الجهاز قابلة للوصول.",
+    "viewSavedData": "عرض البيانات المحفوظة",
+    "requestDetails": "تفاصيل الطلب"
   },
   "playground": {
     "primaryEmerald": "اللون الأساسي — الزمردي",

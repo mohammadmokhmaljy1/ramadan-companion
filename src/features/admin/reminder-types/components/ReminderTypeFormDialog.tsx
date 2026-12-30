@@ -24,6 +24,7 @@ import {
   DrawerTitle,
 } from '@/shared/ui/drawer';
 import { Input } from '@/shared/ui/input';
+import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 
 import type {
   AdminReminderType,
@@ -86,6 +87,7 @@ function ReminderTypeFormContent({
 }: Omit<ReminderTypeFormDialogProps, 'open'>) {
   const { t } = useTranslation();
   const translate = (key: string): string => t(key as never) as string;
+  const isOnline = useOnlineStatus();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<ReminderTypeFormValues | null>(null);
@@ -102,12 +104,15 @@ function ReminderTypeFormContent({
   });
 
   async function handleSubmit(values: ReminderTypeFormValues) {
+    if (!isOnline) {
+      return;
+    }
+
     setPendingValues(values);
     setConfirmOpen(true);
   }
-
   async function handleConfirm() {
-    if (!pendingValues) {
+    if (!pendingValues || !isOnline) {
       return;
     }
 
@@ -272,7 +277,7 @@ function ReminderTypeFormContent({
       <div className="flex items-center gap-3 pt-1">
         <Button
           type="submit"
-          disabled={isSaving}
+          disabled={isSaving || !isOnline}
           className="bg-primary-700 hover:bg-primary-600 h-10 rounded-xl px-6 font-semibold text-white"
         >
           {translate('admin.reminderTypes.form.save')}
@@ -326,6 +331,7 @@ function ReminderTypeFormContent({
         cancelLabel={translate('common.cancel')}
         onConfirm={handleConfirm}
         isPending={isSaving}
+        isConfirmDisabled={!isOnline}
       />
     </>
   );
