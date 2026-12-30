@@ -19,7 +19,7 @@ import {
 } from './db';
 
 import { getMockUserSettings } from './settings.handlers';
-import { fail, ok } from './utils';
+import { api, fail, ok } from './utils';
 import { mockDuas } from './duas';
 
 interface SeasonPayload {
@@ -263,7 +263,7 @@ function getValidationError() {
 }
 
 export const adminHandlers = [
-  http.get('/admin/users', async ({ request }) => {
+  http.get(api('/admin/users'), async ({ request }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -353,7 +353,7 @@ export const adminHandlers = [
     );
   }),
 
-  http.get('/admin/users/:id', async ({ request, params }) => {
+  http.get(api('/admin/users/:id'), async ({ request, params }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -377,7 +377,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(getAdminUserDetails(user)));
   }),
 
-  http.get('/admin/dashboard', async ({ request }) => {
+  http.get(api('/admin/dashboard'), async ({ request }) => {
     await delay(400);
 
     const authError = authorizeAdmin(request);
@@ -415,7 +415,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(dashboard));
   }),
 
-  http.get('/admin/duas', async ({ request }) => {
+  http.get(api('/admin/duas'), async ({ request }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -437,7 +437,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(filteredDuas));
   }),
 
-  http.put('/admin/duas/:ramadanDay', async ({ request, params }) => {
+  http.put(api('/admin/duas/:ramadanDay'), async ({ request, params }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -489,7 +489,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(updatedDua));
   }),
 
-  http.get('/admin/seasons', async ({ request }) => {
+  http.get(api('/admin/seasons'), async ({ request }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -503,7 +503,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(seasons));
   }),
 
-  http.post('/admin/seasons', async ({ request }) => {
+  http.post(api('/admin/seasons'), async ({ request }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -541,7 +541,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(season), { status: 201 });
   }),
 
-  http.patch('/admin/seasons/:id', async ({ request, params }) => {
+  http.patch(api('/admin/seasons/:id'), async ({ request, params }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -588,7 +588,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(updatedSeason));
   }),
 
-  http.delete('/admin/seasons/:id', async ({ request, params }) => {
+  http.delete(api('/admin/seasons/:id'), async ({ request, params }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -620,7 +620,7 @@ export const adminHandlers = [
 
     return HttpResponse.json(ok(null));
   }),
-  http.get('/admin/reminder-types', async ({ request }) => {
+  http.get(api('/admin/reminder-types'), async ({ request }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -632,7 +632,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(adminReminderTypes));
   }),
 
-  http.post('/admin/reminder-types', async ({ request }) => {
+  http.post(api('/admin/reminder-types'), async ({ request }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);
@@ -688,7 +688,7 @@ export const adminHandlers = [
     return HttpResponse.json(ok(reminderType), { status: 201 });
   }),
 
-  http.patch('/admin/reminder-types/:id', async ({ request, params }) => {
+  http.patch(api('/admin/reminder-types/:id'), async ({ request, params }) => {
     await delay(300);
 
     const authError = authorizeAdmin(request);

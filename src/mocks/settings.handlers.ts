@@ -2,7 +2,7 @@
 
 import { getAuthenticatedUser } from './auth.handlers';
 import { calculationMethods, setMockOnboardingStatus } from './db';
-import { fail, ok } from './utils';
+import { fail, ok, api } from './utils';
 
 interface MockSettings {
   country: string;
@@ -84,7 +84,7 @@ function errorResponse(status: number, code: string, message: string) {
 }
 
 export const settingsHandlers = [
-  http.get('/me/settings', async ({ request }) => {
+  http.get(api('/me/settings'), async ({ request }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);
@@ -106,7 +106,7 @@ export const settingsHandlers = [
     return HttpResponse.json(ok(settings));
   }),
 
-  http.put('/me/settings', async ({ request }) => {
+  http.put(api('/me/settings'), async ({ request }) => {
     await delay(600);
 
     const user = getAuthenticatedUser(request);

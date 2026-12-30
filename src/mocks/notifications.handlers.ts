@@ -2,7 +2,7 @@ import { delay, http, HttpResponse } from 'msw';
 
 import { getAuthenticatedUser } from './auth.handlers';
 import { reminderTypes } from './db';
-import { fail, ok } from './utils';
+import { api, fail, ok } from './utils';
 
 interface MockReminder {
   reminderTypeId: number;
@@ -185,7 +185,7 @@ function getEligibleUser(request: Request) {
 }
 
 export const notificationsHandlers = [
-  http.get('/me/notification-settings', async ({ request }) => {
+  http.get(api('/me/notification-settings'), async ({ request }) => {
     await delay(300);
 
     const { user, error } = getEligibleUser(request);
@@ -203,7 +203,7 @@ export const notificationsHandlers = [
     return HttpResponse.json(ok(settings));
   }),
 
-  http.put('/me/notification-settings', async ({ request }) => {
+  http.put(api('/me/notification-settings'), async ({ request }) => {
     await delay(500);
 
     const { user, error } = getEligibleUser(request);
@@ -245,19 +245,15 @@ export const notificationsHandlers = [
     return HttpResponse.json(ok(settings));
   }),
 
-  http.get('/push/public-key', async () => {
+  http.get(api('/push/public-key'), async () => {
     await delay(200);
 
     const publicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
-    if (!publicKey) {
-      return errorResponse(503, 'PUSH_NOT_CONFIGURED', 'Push notifications are not configured');
-    }
-
-    return HttpResponse.json(ok({ publicKey }));
+    return HttpResponse.json(ok({ publicKey: publicKey || null }));
   }),
 
-  http.post('/me/push-subscriptions', async ({ request }) => {
+  http.post(api('/me/push-subscriptions'), async ({ request }) => {
     await delay(300);
 
     const { user, error } = getEligibleUser(request);
@@ -288,7 +284,7 @@ export const notificationsHandlers = [
     return HttpResponse.json(ok({}), { status: 201 });
   }),
 
-  http.delete('/me/push-subscriptions', async ({ request }) => {
+  http.delete(api('/me/push-subscriptions'), async ({ request }) => {
     await delay(300);
 
     const { user, error } = getEligibleUser(request);
@@ -315,7 +311,7 @@ export const notificationsHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  http.post('/me/push-subscriptions/test', async ({ request }) => {
+  http.post(api('/me/push-subscriptions/test'), async ({ request }) => {
     await delay(300);
 
     const { user, error } = getEligibleUser(request);

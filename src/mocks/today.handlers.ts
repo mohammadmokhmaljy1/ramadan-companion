@@ -4,7 +4,7 @@ import type { PrayerName } from '@/features/today/types';
 import { todayData } from './db';
 import { getAuthenticatedUser } from './auth.handlers';
 import { mockTimings } from './prayer-times.handlers';
-import { fail, ok } from './utils';
+import { api, fail, ok } from './utils';
 import { mockDuas } from './duas';
 
 const prayerNames: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -38,7 +38,7 @@ function getNextPrayer() {
 }
 
 export const todayHandlers = [
-  http.get('/me/today', async ({ request }) => {
+  http.get(api('/me/today'), async ({ request }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);

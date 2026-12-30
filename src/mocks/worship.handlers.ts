@@ -2,7 +2,7 @@ import { delay, http, HttpResponse } from 'msw';
 
 import { fastMissReasons, getMockWorshipLog, setMockWorshipLog } from './db';
 import { getAuthenticatedUser } from './auth.handlers';
-import { fail, ok } from './utils';
+import { api, fail, ok } from './utils';
 import type { WorshipDaySummary, WorshipLog } from '@/features/worship/types';
 
 function errorResponse(status: number, code: string, message: string) {
@@ -20,7 +20,7 @@ function isIntegerInRange(value: unknown, min: number, max: number) {
 }
 
 export const worshipHandlers = [
-  http.get('/me/worship', async ({ request }) => {
+  http.get(api('/me/worship'), async ({ request }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);
@@ -61,7 +61,7 @@ export const worshipHandlers = [
     return HttpResponse.json(ok(days));
   }),
 
-  http.get('/me/worship/:ramadanDay', async ({ request, params }) => {
+  http.get(api('/me/worship/:ramadanDay'), async ({ request, params }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);
@@ -83,7 +83,7 @@ export const worshipHandlers = [
     return HttpResponse.json(ok(getMockWorshipLog(user.id, ramadanDay)));
   }),
 
-  http.put('/me/worship/:ramadanDay', async ({ request, params }) => {
+  http.put(api('/me/worship/:ramadanDay'), async ({ request, params }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);

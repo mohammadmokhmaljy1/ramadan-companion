@@ -11,7 +11,7 @@ import {
   setMockQuranPlan,
   todayData,
 } from './db';
-import { fail, ok } from './utils';
+import { fail, ok, api } from './utils';
 
 function errorResponse(status: number, code: string, message: string) {
   const response = fail(status, code, message);
@@ -22,7 +22,7 @@ function errorResponse(status: number, code: string, message: string) {
 }
 
 export const quranHandlers = [
-  http.get('/me/quran/plan', async ({ request }) => {
+  http.get(api('/me/quran/plan'), async ({ request }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);
@@ -44,7 +44,7 @@ export const quranHandlers = [
     return HttpResponse.json(ok(plan));
   }),
 
-  http.patch('/me/quran/plan', async ({ request }) => {
+  http.patch(api('/me/quran/plan'), async ({ request }) => {
     await delay(500);
 
     const user = getAuthenticatedUser(request);
@@ -97,7 +97,7 @@ export const quranHandlers = [
     return HttpResponse.json(ok(updatedPlan));
   }),
 
-  http.get('/me/quran/logs', async ({ request }) => {
+  http.get(api('/me/quran/logs'), async ({ request }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);
@@ -113,7 +113,7 @@ export const quranHandlers = [
     return HttpResponse.json(ok(getMockQuranReadingLogs(user.id)));
   }),
 
-  http.delete('/me/quran/logs/:id', async ({ request, params }) => {
+  http.delete(api('/me/quran/logs/:id'), async ({ request, params }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);
@@ -166,7 +166,7 @@ export const quranHandlers = [
     });
   }),
 
-  http.post('/me/quran/plan', async ({ request }) => {
+  http.post(api('/me/quran/plan'), async ({ request }) => {
     await delay(500);
 
     const user = getAuthenticatedUser(request);
@@ -234,7 +234,7 @@ export const quranHandlers = [
       status: 201,
     });
   }),
-  http.post('/me/quran/logs', async ({ request }) => {
+  http.post(api('/me/quran/logs'), async ({ request }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);

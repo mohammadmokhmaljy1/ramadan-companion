@@ -11,7 +11,7 @@ import {
   updateMockGoal,
   updateMockGoalProgress,
 } from './db';
-import { fail, ok } from './utils';
+import { api, fail, ok } from './utils';
 
 function errorResponse(status: number, code: string, message: string) {
   const response = fail(status, code, message);
@@ -22,7 +22,7 @@ function errorResponse(status: number, code: string, message: string) {
 }
 
 export const goalsHandlers = [
-  http.get('/me/goals', async ({ request }) => {
+  http.get(api('/me/goals'), async ({ request }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);
@@ -43,7 +43,7 @@ export const goalsHandlers = [
     return HttpResponse.json(ok(userGoals));
   }),
 
-  http.get('/me/goals/:id', async ({ request, params }) => {
+  http.get(api('/me/goals/:id'), async ({ request, params }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);
@@ -76,7 +76,7 @@ export const goalsHandlers = [
     );
   }),
 
-  http.post('/me/goals', async ({ request }) => {
+  http.post(api('/me/goals'), async ({ request }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);
@@ -115,7 +115,7 @@ export const goalsHandlers = [
     });
   }),
 
-  http.patch('/me/goals/:id', async ({ request, params }) => {
+  http.patch(api('/me/goals/:id'), async ({ request, params }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);
@@ -164,7 +164,7 @@ export const goalsHandlers = [
     return HttpResponse.json(ok(updatedGoal));
   }),
 
-  http.put('/me/goals/:id/progress/:ramadanDay', async ({ request, params }) => {
+  http.put(api('/me/goals/:id/progress/:ramadanDay'), async ({ request, params }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);
@@ -205,7 +205,7 @@ export const goalsHandlers = [
     return HttpResponse.json(ok(updatedGoal));
   }),
 
-  http.delete('/me/goals/:id', async ({ request, params }) => {
+  http.delete(api('/me/goals/:id'), async ({ request, params }) => {
     await delay(300);
 
     const user = getAuthenticatedUser(request);

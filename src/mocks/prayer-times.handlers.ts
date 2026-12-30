@@ -1,7 +1,7 @@
 ﻿import { delay, http, HttpResponse } from 'msw';
 
 import { getAuthenticatedUser } from './auth.handlers';
-import { fail, ok } from './utils';
+import { api, fail, ok } from './utils';
 
 export const mockTimings = {
   imsak: '04:30',
@@ -121,7 +121,7 @@ function getAuthenticatedUserOrError(request: Request) {
 }
 
 export const prayerTimesHandlers = [
-  http.get('/me/prayer-times/month', async ({ request }) => {
+  http.get(api('/me/prayer-times/month'), async ({ request }) => {
     await delay(450);
 
     const auth = getAuthenticatedUserOrError(request);
@@ -160,7 +160,7 @@ export const prayerTimesHandlers = [
     return HttpResponse.json(ok(monthData));
   }),
 
-  http.get('/me/prayer-times', async ({ request }) => {
+  http.get(api('/me/prayer-times'), async ({ request }) => {
     await delay(350);
 
     const auth = getAuthenticatedUserOrError(request);
