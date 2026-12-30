@@ -2,7 +2,12 @@ import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 import i18n from '@/shared/i18n/i18n';
 import { ApiError } from '@/shared/api/api-error';
-import { clearAccessToken, getAccessToken, setAccessToken } from '@/shared/api/token';
+import {
+  clearAccessToken,
+  getAccessToken,
+  setAccessToken,
+  notifySessionExpiredOnce,
+} from '@/shared/api/token';
 import type { ApiEnvelope, ApiErrorBody } from '@/shared/types/api';
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
@@ -159,7 +164,7 @@ axiosInstance.interceptors.response.use(
       clearAccessToken();
 
       if (hadActiveSession) {
-        window.dispatchEvent(new Event('auth:session-expired'));
+        notifySessionExpiredOnce();
       }
 
       return Promise.reject(apiError);
