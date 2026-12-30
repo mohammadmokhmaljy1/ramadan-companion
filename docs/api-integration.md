@@ -118,3 +118,57 @@ The `restoreSession()` function attempts to restore the session when the applica
 2. What is the recommended approach when refresh fails while an active session exists?
 
 3. Are there any differences between the current MSW behavior and the real Goals API that we should document or account for?
+
+## 10. Differences I found
+
+### Notification Settings API (`GET /me/notification-settings`)
+
+Tested the endpoint using the real API through Postman.
+
+The API returns a direct array of reminder settings. Each item contains:
+
+- `reminderType`: a nested object containing `id`, `code`, and `name`.
+- `isEnabled`: boolean.
+- `minutesBefore`: number.
+- `playSound`: boolean.
+
+**Differences from the current TypeScript types:**
+
+- The API returns an array directly, but `NotificationSettings` expects an object containing a `reminders` array.
+- The API uses `reminderType` as a nested object, but `NotificationReminder` expects a flat `reminderTypeId` number.
+- The API uses `isEnabled`, but the TypeScript type uses `enabled`.
+- The API uses `playSound`, but the TypeScript type uses `soundEnabled`.
+- `minutesBefore` matches.
+
+The current `getNotificationSettings()` function declares
+`apiGet<NotificationSettings>`, which does not match the observed API response.
+
+No code changes were made because this task is for API exploration and documentation.
+
+### PUT /me/notification-settings
+
+Tested the endpoint successfully using Postman.
+
+The request body accepted by the API contains an `items` array.
+Each item contains:
+
+- `reminderTypeId`: number
+- `isEnabled`: boolean
+- `minutesBefore`: number
+- `playSound`: boolean
+
+The API returned a direct array of updated reminder settings,
+using the same response structure as GET.
+
+The submitted Suhoor reminder was updated successfully:
+`minutesBefore` changed to `0`.
+
+**Additional TypeScript differences:**
+
+- `SaveNotificationSettingsPayload` expects `reminders`, but the API accepts `items`.
+- The request item uses `isEnabled` and `playSound`, while
+  `NotificationReminder` currently uses `enabled` and `soundEnabled`.
+- The PUT response is a direct array, but `saveNotificationSettings()`
+  currently expects `NotificationSettings`.
+
+No application code was changed.
