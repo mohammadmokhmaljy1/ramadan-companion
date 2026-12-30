@@ -1,5 +1,9 @@
 import type { ApiEnvelope, ApiErrorDetail, PageMeta } from '@/shared/types/api';
 
+export function api(path: string): string {
+  return `${import.meta.env.VITE_API_URL ?? ''}${path}`;
+}
+
 export function ok<T>(data: T, meta?: PageMeta): ApiEnvelope<T> {
   return {
     success: true,
@@ -9,12 +13,7 @@ export function ok<T>(data: T, meta?: PageMeta): ApiEnvelope<T> {
   };
 }
 
-export function fail(
-  status: number,
-  code: string,
-  message: string,
-  details?: ApiErrorDetail[],
-) {
+export function fail(status: number, code: string, message: string, details?: ApiErrorDetail[]) {
   return {
     status,
     body: {

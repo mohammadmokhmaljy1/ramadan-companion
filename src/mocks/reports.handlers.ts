@@ -10,7 +10,7 @@ import {
   getMockQuranReadingLogs,
   worshipLogs,
 } from './db';
-import { fail, ok } from './utils';
+import { fail, ok, api } from './utils';
 
 const CURRENT_RAMADAN_DAY = 12;
 
@@ -171,7 +171,7 @@ function buildReport(userId: number, range: ReportRange, endDay: number): Report
 }
 
 export const reportsHandlers = [
-  http.get('/me/reports', async ({ request }) => {
+  http.get(api('/me/reports'), async ({ request }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);

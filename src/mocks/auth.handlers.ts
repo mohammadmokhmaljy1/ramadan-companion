@@ -9,7 +9,7 @@ import {
   setMockRefreshSession,
   users,
 } from './db';
-import { fail, ok } from './utils';
+import { api, fail, ok } from './utils';
 
 const ACCESS_TOKEN_EXPIRY = 900;
 const REFRESH_COOKIE_NAME = 'refreshToken';
@@ -130,7 +130,7 @@ function unauthorized() {
 }
 
 export const authHandlers = [
-  http.post('/auth/register', async ({ request }) => {
+  http.post(api('/auth/register'), async ({ request }) => {
     await delay(400);
 
     const body = (await request.json()) as {
@@ -199,7 +199,7 @@ export const authHandlers = [
     );
   }),
 
-  http.post('/auth/login', async ({ request }) => {
+  http.post(api('/auth/login'), async ({ request }) => {
     await delay(400);
 
     const body = (await request.json()) as {
@@ -255,7 +255,7 @@ export const authHandlers = [
     );
   }),
 
-  http.post('/auth/refresh', async ({ cookies }) => {
+  http.post(api('/auth/refresh'), async ({ cookies }) => {
     await delay(400);
 
     const cookieToken = cookies[REFRESH_COOKIE_NAME];
@@ -284,7 +284,7 @@ export const authHandlers = [
     );
   }),
 
-  http.post('/auth/logout', async ({ request }) => {
+  http.post(api('/auth/logout'), async ({ request }) => {
     await delay(400);
 
     const authorization = request.headers.get('Authorization');
@@ -311,7 +311,7 @@ export const authHandlers = [
     });
   }),
 
-  http.get('/auth/me', async ({ request }) => {
+  http.get(api('/auth/me'), async ({ request }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);
@@ -323,7 +323,7 @@ export const authHandlers = [
     return HttpResponse.json(ok(getPublicUser(user)));
   }),
 
-  http.patch('/auth/me', async ({ request }) => {
+  http.patch(api('/auth/me'), async ({ request }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);
@@ -356,7 +356,7 @@ export const authHandlers = [
     return HttpResponse.json(ok(getPublicUser(user)));
   }),
 
-  http.patch('/auth/me/password', async ({ request }) => {
+  http.patch(api('/auth/me/password'), async ({ request }) => {
     await delay(400);
 
     const user = getAuthenticatedUser(request);
