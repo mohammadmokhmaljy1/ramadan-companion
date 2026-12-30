@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Loader2, Mail, LockKeyhole } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +25,7 @@ export function LoginForm() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<LoginErrorKey | null>(null);
-  type LoginErrorKey = 'invalidCredentials' | 'loginRateLimit' | 'generic';
+  type LoginErrorKey = 'invalidCredentials' | 'generic';
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema()),
@@ -68,8 +70,8 @@ export function LoginForm() {
             return;
           }
 
-          if (error.status === 429) {
-            setLoginError('loginRateLimit');
+          if (error.status === 429 && error.code === 'TOO_MANY_REQUESTS') {
+            toast.error(t('errors.loginRateLimit'));
             return;
           }
         }
