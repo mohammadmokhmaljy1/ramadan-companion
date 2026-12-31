@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
 import { useAuth } from '@/features/auth/context/useAuth';
 import { useUpdateAccount } from '@/features/settings/hooks/useUpdateAccount';
@@ -38,8 +39,10 @@ export default function AccountSettingsForm() {
       if (updatedUser.preferredLanguage !== i18n.resolvedLanguage) {
         await i18n.changeLanguage(updatedUser.preferredLanguage);
       }
+
+      toast.success(t('settings.accountSaved'));
     } catch {
-      // Mutation errors are handled by the form state or global API handling.
+      toast.error(t('settings.accountError'));
     }
   });
 
@@ -79,18 +82,6 @@ export default function AccountSettingsForm() {
           <option value="en">{t('common.english')}</option>
         </select>
       </div>
-
-      {updateAccount.isError && (
-        <p role="alert" className="text-xs text-red-400">
-          {t('settings.accountError')}
-        </p>
-      )}
-
-      {updateAccount.isSuccess && (
-        <p role="status" className="text-xs text-[#6CC4A1]">
-          {t('settings.accountSaved')}
-        </p>
-      )}
 
       <div className="pt-1">
         <button

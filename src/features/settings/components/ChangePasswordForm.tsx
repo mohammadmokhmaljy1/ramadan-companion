@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { useChangePassword } from '@/features/settings/hooks/useChangePassword';
 import { passwordSchema, type PasswordFormValues } from '@/features/settings/schemas';
@@ -20,12 +20,10 @@ export default function ChangePasswordForm() {
   });
 
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? true;
-  const [isPasswordChanged, setIsPasswordChanged] = useState(false);
 
   const onSubmit = form.handleSubmit(async (values) => {
     form.clearErrors('currentPassword');
-
-    setIsPasswordChanged(false);
+    changePassword.reset();
 
     try {
       await changePassword.mutateAsync({
@@ -33,21 +31,21 @@ export default function ChangePasswordForm() {
         newPassword: values.newPassword,
       });
 
-      setIsPasswordChanged(true);
-
       form.reset();
+      toast.success(t('settings.passwordChanged'));
     } catch (error) {
       const apiError = error as { code?: string };
 
       if (apiError.code === 'WRONG_PASSWORD') {
         form.setError('currentPassword', {
           type: 'server',
-          message: isArabic ? 'كلمة المرور الحالية غير صحيحة.' : 'Current password is incorrect.',
+          message: 'WRONG_PASSWORD',
         });
+      } else {
+        toast.error(t('settings.passwordError'));
       }
     }
   });
-
   const fields: {
     name: 'currentPassword' | 'newPassword' | 'confirmPassword';
     label: string;
@@ -93,18 +91,6 @@ export default function ChangePasswordForm() {
           )}
         </div>
       ))}
-
-      {changePassword.isError && !form.formState.errors.currentPassword && (
-        <p role="alert" className="text-xs text-red-400">
-          {t('settings.passwordError')}
-        </p>
-      )}
-
-      {isPasswordChanged && (
-        <p role="status" className="text-xs text-[#6CC4A1]">
-          {t('settings.passwordChanged')}
-        </p>
-      )}
 
       <div className="pt-1">
         <button
