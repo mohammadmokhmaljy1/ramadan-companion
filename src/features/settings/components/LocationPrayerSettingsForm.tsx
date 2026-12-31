@@ -1,5 +1,6 @@
 import { FormProvider } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
 import CountrySelect from '@/shared/components/CountrySelect';
 import PrayerCalculationFields from '@/shared/components/PrayerCalculationFields';
@@ -16,8 +17,9 @@ export default function LocationPrayerSettingsForm() {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await saveSettings.mutateAsync(values);
+      toast.success(t('settings.locationSaved'));
     } catch {
-      // The mutation error is displayed by the form.
+      toast.error(t('settings.locationError'));
     }
   });
 
@@ -67,23 +69,6 @@ export default function LocationPrayerSettingsForm() {
         </div>
 
         <PrayerCalculationFields />
-        {saveSettings.isError && (
-          <p role="alert" className="text-sm text-red-400">
-            {t('settings.locationError')}
-          </p>
-        )}
-
-        {saveSettings.isError && (
-          <p role="alert" className="text-sm text-red-400">
-            {t('settings.locationError')}
-          </p>
-        )}
-
-        {saveSettings.isSuccess && (
-          <p role="status" className="text-sm text-[#6CC4A1]">
-            {t('settings.locationSaved')}
-          </p>
-        )}
 
         <button
           type="submit"
