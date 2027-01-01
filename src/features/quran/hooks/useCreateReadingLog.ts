@@ -13,12 +13,14 @@ export function useCreateReadingLog() {
     onSuccess: async (response) => {
       queryClient.setQueryData(quranPlanQueryKey, response.plan);
 
-      await queryClient.invalidateQueries({
-        queryKey: ['today'],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: quranReadingLogsQueryKey,
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['today'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: quranReadingLogsQueryKey,
+        }),
+      ]);
     },
   });
 }
