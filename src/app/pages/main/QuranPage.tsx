@@ -579,7 +579,7 @@ export default function QuranPage() {
         <button
           type="button"
           disabled={createPlan.isPending || daysLeft === 0}
-          onClick={() => createPlan.mutate({ khatmas })}
+          onClick={() => createPlan.mutate({ targetKhatmas: khatmas })}
           className="w-full rounded-xl bg-gradient-to-r from-[#d2a747] to-[#e2be69] px-6 py-4 font-bold text-[#0a1c17] shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {createPlan.isPending

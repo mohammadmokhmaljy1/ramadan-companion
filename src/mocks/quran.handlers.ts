@@ -186,16 +186,16 @@ export const quranHandlers = [
     }
 
     const body = (await request.json()) as {
-      khatmas?: unknown;
+      targetKhatmas?: unknown;
     };
 
     if (
-      typeof body.khatmas !== 'number' ||
-      !Number.isInteger(body.khatmas) ||
-      body.khatmas < 1 ||
-      body.khatmas > 10
+      typeof body.targetKhatmas !== 'number' ||
+      !Number.isInteger(body.targetKhatmas) ||
+      body.targetKhatmas < 1 ||
+      body.targetKhatmas > 10
     ) {
-      return errorResponse(400, 'VALIDATION_ERROR', 'Invalid khatmas count');
+      return errorResponse(400, 'VALIDATION_ERROR', 'Invalid target khatmas count');
     }
 
     const season = todayData.season;
@@ -214,11 +214,11 @@ export const quranHandlers = [
       );
     }
 
-    const totalPages = 604 * body.khatmas;
+    const totalPages = 604 * body.targetKhatmas;
 
     const plan: QuranPlan = {
       id: Date.now(),
-      targetKhatmas: body.khatmas,
+      targetKhatmas: body.targetKhatmas,
       completedKhatmas: 0,
       lastPage: 0,
       totalPagesRead: 0,
