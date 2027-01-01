@@ -49,22 +49,5 @@ export interface ReadingLogResponse {
 }
 
 export interface CreateQuranPlanPayload {
-  khatmas: number;
-}
-
-export interface CreateReadingLogPayload {
-  fromPage: number;
-  toPage: number;
-}
-
-export interface ReadingLogResponse {
-  log: {
-    id: number;
-    ramadanDay: number;
-    fromPage: number;
-    toPage: number;
-    pagesCount: number;
-    createdAt: string;
-  };
-  plan: QuranPlan;
+  targetKhatmas: number;
 }
