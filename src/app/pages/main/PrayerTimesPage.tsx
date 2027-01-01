@@ -37,6 +37,7 @@ import {
   getTimeInTimeZone,
   parseDateKey,
   shiftDate,
+  shiftMonth,
 } from '@/features/prayer-times/utils';
 
 const prayerItems: { key: PrayerTimeName }[] = [
@@ -312,12 +313,36 @@ export default function PrayerTimesPage() {
             className="order-1 flex flex-col space-y-3 rounded-2xl border border-[#1d4238] bg-[#0b2620] p-4 xl:col-span-12"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+              <button
+                type="button"
+                aria-label={t('prayerTimes.previousMonth')}
+                onClick={() => setVisibleMonth(shiftMonth(visibleMonth, -1))}
+                className="flex size-8 items-center justify-center rounded-lg border border-[#214a3f] bg-[#0f332b] text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238]"
+              >
+                {(() => {
+                  const Icon = previousDayIcon;
+                  return <Icon className="size-4" />;
+                })()}
+              </button>
+
               <div className="flex items-center gap-2">
                 <CalendarDays className="size-4 text-[#d4aa4c]" />
                 <h2 className="text-sm font-bold text-[#eef3ef] sm:text-[15px]">
                   {formatPrayerMonth(visibleMonth, locale)}
                 </h2>
               </div>
+
+              <button
+                type="button"
+                aria-label={t('prayerTimes.nextMonth')}
+                onClick={() => setVisibleMonth(shiftMonth(visibleMonth, 1))}
+                className="flex size-8 items-center justify-center rounded-lg border border-[#214a3f] bg-[#0f332b] text-[#e2be69] transition-colors hover:border-[#d2a747]/60 hover:bg-[#164238]"
+              >
+                {(() => {
+                  const Icon = nextDayIcon;
+                  return <Icon className="size-4" />;
+                })()}
+              </button>
             </div>
 
             {monthlyPrayerTimesQuery.isPending && <PrayerTimesLoading />}
@@ -468,7 +493,6 @@ export default function PrayerTimesPage() {
                     )}
                   </div>
                 </div>
-
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
