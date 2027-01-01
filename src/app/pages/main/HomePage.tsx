@@ -216,11 +216,9 @@ export default function HomePage() {
             </Link>
           </motion.div>
 
-          {data.dua && (
-            <motion.div variants={cardVariants}>
-              <DailyDuaCard dua={data.dua} />
-            </motion.div>
-          )}
+          <motion.div variants={cardVariants}>
+            <DailyDuaCard dua={data.dua} />
+          </motion.div>
         </div>
 
         <motion.div variants={cardVariants}>
