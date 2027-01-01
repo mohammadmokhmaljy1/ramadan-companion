@@ -12,7 +12,25 @@ export default function DailyDuaCard({ dua }: DailyDuaCardProps) {
   const { i18n } = useTranslation();
   const isArabic = i18n.language.startsWith('ar');
 
-  if (!dua) return null;
+  if (!dua) {
+    return (
+      <article
+        className="flex h-full flex-col gap-3 rounded-2xl border border-[#d2a747]/50 bg-[#332f1d] p-5"
+        dir={isArabic ? 'rtl' : 'ltr'}
+      >
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-semibold text-[#f4efe1]">
+            {isArabic ? 'دعاء اليوم' : 'Daily Dua'}
+          </h2>
+          <Hand aria-hidden="true" className="size-5 text-[#e2be69]" />
+        </div>
+
+        <p className="text-sm leading-7 text-[#afc3ba]">
+          {isArabic ? 'لا يوجد دعاء متاح لهذا اليوم حاليًا.' : 'No dua is available for today yet.'}
+        </p>
+      </article>
+    );
+  }
 
   const handleCopy = async () => {
     try {
