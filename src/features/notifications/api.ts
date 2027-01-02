@@ -1,7 +1,7 @@
 import { apiDelete, apiGet, apiPost, apiPut } from '@/shared/api/api-helpers';
 
 import type {
-  NotificationSettings,
+  NotificationSetting,
   PushPublicKeyResponse,
   PushSubscriptionPayload,
   ReminderType,
@@ -13,11 +13,11 @@ export function getReminderTypes() {
 }
 
 export function getNotificationSettings() {
-  return apiGet<NotificationSettings>('/me/notification-settings');
+  return apiGet<NotificationSetting[]>('/me/notification-settings');
 }
 
 export function saveNotificationSettings(payload: SaveNotificationSettingsPayload) {
-  return apiPut<NotificationSettings, SaveNotificationSettingsPayload>(
+  return apiPut<NotificationSetting[], SaveNotificationSettingsPayload>(
     '/me/notification-settings',
     payload,
   );

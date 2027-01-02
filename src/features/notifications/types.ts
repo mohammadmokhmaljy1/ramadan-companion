@@ -5,19 +5,30 @@ export interface ReminderType {
   defaultMinutesBefore: number;
 }
 
-export interface NotificationReminder {
-  reminderTypeId: number;
-  enabled: boolean;
+export interface NotificationSetting {
+  reminderType: {
+    id: number;
+    code: string;
+    name: string;
+  };
+  isEnabled: boolean;
   minutesBefore: number;
-  soundEnabled: boolean;
+  playSound: boolean;
 }
 
-export interface NotificationSettings {
-  reminders: NotificationReminder[];
+export interface NotificationSettingsFormValues {
+  items: NotificationSetting[];
+}
+
+export interface SaveNotificationSettingsItem {
+  reminderTypeId: number;
+  isEnabled: boolean;
+  minutesBefore: number;
+  playSound: boolean;
 }
 
 export interface SaveNotificationSettingsPayload {
-  reminders: NotificationReminder[];
+  items: SaveNotificationSettingsItem[];
 }
 
 export interface PushSubscriptionPayload {

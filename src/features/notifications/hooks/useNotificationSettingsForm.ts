@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
-import type { SaveNotificationSettingsPayload } from '@/features/notifications/types';
+import type { NotificationSettingsFormValues } from '@/features/notifications/types';
+
 import { useNotificationSettings } from './useNotificationSettings';
 
 export function useNotificationSettingsForm() {
   const { data, isLoading, isError, refetch } = useNotificationSettings();
 
-  const form = useForm<SaveNotificationSettingsPayload>({
+  const form = useForm<NotificationSettingsFormValues>({
     defaultValues: {
-      reminders: [],
+      items: [],
     },
   });
 
@@ -19,7 +20,7 @@ export function useNotificationSettingsForm() {
     if (!data) return;
 
     reset({
-      reminders: data.settings.reminders,
+      items: data.settings,
     });
   }, [data, reset]);
 

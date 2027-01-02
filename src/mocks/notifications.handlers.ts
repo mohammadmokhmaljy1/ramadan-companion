@@ -4,16 +4,25 @@ import { getAuthenticatedUser } from './auth.handlers';
 import { reminderTypes } from './db';
 import { api, fail, ok } from './utils';
 
-interface MockReminder {
-  reminderTypeId: number;
-  enabled: boolean;
+interface MockNotificationSetting {
+  reminderType: {
+    id: number;
+    code: string;
+    name: string;
+  };
+  isEnabled: boolean;
   minutesBefore: number;
-  soundEnabled: boolean;
+  playSound: boolean;
 }
 
-interface MockNotificationSettings {
-  reminders: MockReminder[];
+interface MockNotificationSettingsItem {
+  reminderTypeId: number;
+  isEnabled: boolean;
+  minutesBefore: number;
+  playSound: boolean;
 }
+
+type MockNotificationSettings = MockNotificationSetting[];
 
 interface MockPushSubscription {
   endpoint: string;
@@ -26,37 +35,43 @@ interface MockPushSubscription {
 const MOCK_NOTIFICATION_SETTINGS_KEY = 'mock-notification-settings';
 const MOCK_PUSH_SUBSCRIPTIONS_KEY = 'mock-push-subscriptions';
 
-const allowedMinutes = [0, 5, 10, 15, 30, 45, 60, 90, 120];
+function isValidMinutes(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 180;
+}
 
 function createDefaultSettings(): MockNotificationSettings {
-  return {
-    reminders: reminderTypes.map((type) => ({
-      reminderTypeId: type.id,
-      enabled: false,
-      minutesBefore: type.defaultMinutesBefore,
-      soundEnabled: true,
-    })),
-  };
+  return reminderTypes.map((type) => ({
+    reminderType: {
+      id: type.id,
+      code: type.code,
+      name: type.name,
+    },
+    isEnabled: false,
+    minutesBefore: type.defaultMinutesBefore,
+    playSound: true,
+  }));
 }
 
 function isMockNotificationSettings(value: unknown): value is MockNotificationSettings {
-  if (!value || typeof value !== 'object') return false;
+  if (!Array.isArray(value)) return false;
 
-  const settings = value as Record<string, unknown>;
+  return value.every((setting: unknown) => {
+    if (!setting || typeof setting !== 'object') return false;
 
-  if (!Array.isArray(settings.reminders)) return false;
+    const item = setting as Record<string, unknown>;
+    const reminderType = item.reminderType;
 
-  return settings.reminders.every((reminder: unknown) => {
-    if (!reminder || typeof reminder !== 'object') return false;
+    if (!reminderType || typeof reminderType !== 'object') return false;
 
-    const item = reminder as Record<string, unknown>;
+    const type = reminderType as Record<string, unknown>;
 
     return (
-      typeof item.reminderTypeId === 'number' &&
-      typeof item.enabled === 'boolean' &&
-      typeof item.minutesBefore === 'number' &&
-      allowedMinutes.includes(item.minutesBefore) &&
-      typeof item.soundEnabled === 'boolean'
+      typeof type.id === 'number' &&
+      typeof type.code === 'string' &&
+      typeof type.name === 'string' &&
+      typeof item.isEnabled === 'boolean' &&
+      isValidMinutes(item.minutesBefore) &&
+      typeof item.playSound === 'boolean'
     );
   });
 }
@@ -211,33 +226,63 @@ export const notificationsHandlers = [
     if (error || !user) return error;
 
     const body = (await request.json()) as {
-      reminders?: unknown;
+      items?: unknown;
     };
 
-    if (!Array.isArray(body.reminders) || body.reminders.length !== reminderTypes.length) {
+    if (!Array.isArray(body.items) || body.items.length !== reminderTypes.length) {
       return errorResponse(400, 'VALIDATION_ERROR', 'Invalid notification settings');
     }
 
-    const reminders = body.reminders as MockReminder[];
-    const submittedIds = reminders.map((reminder) => reminder.reminderTypeId);
+    const items = body.items as MockNotificationSettingsItem[];
     const expectedIds = reminderTypes.map((type) => type.id);
+    const submittedIds = items.map((item) => item?.reminderTypeId);
 
     const hasValidIds =
+      submittedIds.every((id) => typeof id === 'number') &&
       new Set(submittedIds).size === expectedIds.length &&
       expectedIds.every((id) => submittedIds.includes(id));
 
-    if (!hasValidIds || !isMockNotificationSettings({ reminders })) {
+    if (!hasValidIds) {
       return errorResponse(400, 'VALIDATION_ERROR', 'Invalid notification settings');
     }
 
-    const settings: MockNotificationSettings = {
-      reminders: reminders.map((reminder) => ({
-        reminderTypeId: reminder.reminderTypeId,
-        enabled: reminder.enabled,
-        minutesBefore: reminder.minutesBefore,
-        soundEnabled: reminder.soundEnabled,
-      })),
-    };
+    const invalidMinutesIndex = items.findIndex((item) => !isValidMinutes(item.minutesBefore));
+
+    if (invalidMinutesIndex !== -1) {
+      const response = fail(400, 'VALIDATION_ERROR', 'Validation failed', [
+        {
+          field: `items.${invalidMinutesIndex}.minutesBefore`,
+          errors: ['minutesBefore must be an integer between 0 and 180'],
+        },
+      ]);
+
+      return HttpResponse.json(response.body, {
+        status: response.status,
+      });
+    }
+
+    const hasInvalidFields = items.some(
+      (item) => typeof item.isEnabled !== 'boolean' || typeof item.playSound !== 'boolean',
+    );
+
+    if (hasInvalidFields) {
+      return errorResponse(400, 'VALIDATION_ERROR', 'Invalid notification settings');
+    }
+
+    const settings: MockNotificationSettings = reminderTypes.map((type) => {
+      const item = items.find((entry) => entry.reminderTypeId === type.id)!;
+
+      return {
+        reminderType: {
+          id: type.id,
+          code: type.code,
+          name: type.name,
+        },
+        isEnabled: item.isEnabled,
+        minutesBefore: item.minutesBefore,
+        playSound: item.playSound,
+      };
+    });
 
     settingsByUserId.set(user.id, settings);
     persistSettings();
