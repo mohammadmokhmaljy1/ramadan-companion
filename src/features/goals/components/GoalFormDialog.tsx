@@ -60,12 +60,8 @@ export function GoalFormDialog({
   const description = t('goals.formDescription');
 
   const handleSubmit = async (payload: CreateGoalPayload) => {
-    try {
-      await onSubmit(payload);
-      onOpenChange(false);
-    } catch {
-      // Keep the form open when saving fails.
-    }
+    await onSubmit(payload);
+    onOpenChange(false);
   };
 
   const formContent = (
