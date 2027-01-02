@@ -13,10 +13,7 @@ export function useNotificationSettings() {
         getNotificationSettings(),
       ]);
 
-      return {
-        reminderTypes,
-        settings,
-      };
+      return { reminderTypes, settings };
     },
   });
 }

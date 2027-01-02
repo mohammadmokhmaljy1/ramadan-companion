@@ -15,7 +15,8 @@ import { useNotificationSettingsForm } from '@/features/notifications/hooks/useN
 import { useSaveNotificationSettings } from '@/features/notifications/hooks/useSaveNotificationSettings';
 import { Switch } from '@/shared/ui/switch';
 
-const MINUTES_OPTIONS = [0, 5, 10, 15, 30, 45, 60, 90, 120];
+import { ApiError } from '@/shared/api/api-error';
+import { applyServerErrors } from '@/shared/lib/apply-server-errors';
 
 const REMINDER_TRANSLATION_KEYS: Record<string, string> = {
   SUHOOR: 'settings.reminders.types.suhoor',
@@ -44,7 +45,7 @@ export default function NotificationSettingsForm() {
 
   const { fields } = useFieldArray({
     control: form.control,
-    name: 'reminders',
+    name: 'items',
   });
 
   const isArabic = i18n.resolvedLanguage?.startsWith('ar') ?? true;
@@ -98,23 +99,32 @@ export default function NotificationSettingsForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await saveSettings.mutateAsync(values);
-    } catch {
-      // The mutation error is displayed by the form.
+      await saveSettings.mutateAsync({
+        items: values.items.map((item) => ({
+          reminderTypeId: item.reminderType.id,
+          isEnabled: item.isEnabled,
+          minutesBefore: item.minutesBefore,
+          playSound: item.playSound,
+        })),
+      });
+    } catch (error) {
+      if (error instanceof ApiError) {
+        applyServerErrors(form, error);
+      }
     }
   });
 
   const resetToDefaults = () => {
-    const currentReminders = form.getValues('reminders');
+    const currentItems = form.getValues('items');
 
     form.reset(
       {
-        reminders: currentReminders.map((reminder) => {
-          const reminderType = reminderTypes.find((type) => type.id === reminder.reminderTypeId);
+        items: currentItems.map((item) => {
+          const reminderType = reminderTypes.find((type) => type.id === item.reminderType.id);
 
           return {
-            ...reminder,
-            minutesBefore: reminderType?.defaultMinutesBefore ?? reminder.minutesBefore,
+            ...item,
+            minutesBefore: reminderType?.defaultMinutesBefore ?? item.minutesBefore,
           };
         }),
       },
@@ -304,11 +314,8 @@ export default function NotificationSettingsForm() {
 
         <div className="space-y-3">
           {fields.map((field, index) => {
-            const reminderType = reminderTypes.find((type) => type.id === field.reminderTypeId);
-
-            if (!reminderType) return null;
-
-            const isEnabled = form.watch(`reminders.${index}.enabled`);
+            const reminderType = field.reminderType;
+            const isEnabled = form.watch(`items.${index}.isEnabled`);
             const translationKey = REMINDER_TRANSLATION_KEYS[reminderType.code];
 
             return (
@@ -328,7 +335,7 @@ export default function NotificationSettingsForm() {
                   <Switch
                     checked={Boolean(isEnabled)}
                     onCheckedChange={(checked) => {
-                      form.setValue(`reminders.${index}.enabled`, checked, {
+                      form.setValue(`items.${index}.isEnabled`, checked, {
                         shouldDirty: true,
                         shouldTouch: true,
                         shouldValidate: true,
@@ -350,25 +357,30 @@ export default function NotificationSettingsForm() {
 
                   <Controller
                     control={form.control}
-                    name={`reminders.${index}.minutesBefore`}
-                    render={({ field: selectField }) => (
-                      <select
-                        id={`reminder-minutes-${field.id}`}
-                        value={selectField.value}
-                        onChange={(event) => selectField.onChange(Number(event.target.value))}
-                        disabled={!isEnabled}
-                        className="h-10 w-full rounded-lg border border-[#21463c] bg-[#0c2520] px-3 text-sm text-[#f4efe1] outline-none focus:border-[#367b65] disabled:cursor-not-allowed"
-                      >
-                        {MINUTES_OPTIONS.map((minutes) => (
-                          <option key={minutes} value={minutes}>
-                            {minutes === 0
-                              ? t('settings.reminders.atTime')
-                              : t('settings.reminders.minutesValue', {
-                                  count: minutes,
-                                })}
-                          </option>
-                        ))}
-                      </select>
+                    name={`items.${index}.minutesBefore`}
+                    render={({ field: minutesField, fieldState }) => (
+                      <>
+                        <input
+                          id={`reminder-minutes-${field.id}`}
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={minutesField.value}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            minutesField.onChange(value === '' ? 0 : Number(value));
+                          }}
+                          disabled={!isEnabled}
+                          aria-invalid={Boolean(fieldState.error)}
+                          className="h-10 w-full rounded-lg border border-[#21463c] bg-[#0c2520] px-3 text-sm text-[#f4efe1] outline-none focus:border-[#367b65] disabled:cursor-not-allowed"
+                        />
+
+                        {fieldState.error?.message && (
+                          <p role="alert" className="text-xs text-red-400">
+                            {fieldState.error.message}
+                          </p>
+                        )}
+                      </>
                     )}
                   />
                 </div>
@@ -378,7 +390,7 @@ export default function NotificationSettingsForm() {
 
                   <Controller
                     control={form.control}
-                    name={`reminders.${index}.soundEnabled`}
+                    name={`items.${index}.playSound`}
                     render={({ field: switchField }) => (
                       <Switch
                         size="sm"
