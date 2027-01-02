@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
+import { ApiError } from '@/shared/api/api-error';
+import { applyServerErrors } from '@/shared/lib/apply-server-errors';
+
 import type { Goal, GoalType, CreateGoalPayload } from '../types';
 
 const goalSchema = z.object({
@@ -35,6 +38,7 @@ export function GoalForm({ initialValues, onSubmit, onCancel, isPending = false 
     register,
     handleSubmit,
     setValue,
+    setError,
     formState: { errors },
   } = useForm<z.input<typeof goalSchema>, unknown, GoalFormValues>({
     resolver: zodResolver(goalSchema),
@@ -54,14 +58,22 @@ export function GoalForm({ initialValues, onSubmit, onCancel, isPending = false 
   });
 
   const handleFormSubmit = async (values: GoalFormValues) => {
-    await onSubmit({
-      title: values.title.trim(),
-      description: values.description.trim() || null,
-      type: values.type,
-      unit: values.unit.trim(),
-      targetValue: values.targetValue,
-      reminderTime: values.reminderTime || null,
-    });
+    try {
+      await onSubmit({
+        title: values.title.trim(),
+        description: values.description.trim() || null,
+        type: values.type,
+        unit: values.unit.trim(),
+        targetValue: values.targetValue,
+        reminderTime: values.reminderTime || null,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && applyServerErrors({ setError }, error)) {
+        return;
+      }
+
+      throw error;
+    }
   };
 
   const inputClassName =

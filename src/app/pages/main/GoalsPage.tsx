@@ -2,6 +2,7 @@
 import { useTranslation } from 'react-i18next';
 import { Archive, Plus, Target } from 'lucide-react';
 
+import { ApiError } from '@/shared/api/api-error';
 import { GoalCard } from '@/features/goals/components/GoalCard';
 import { GoalFormDialog } from '@/features/goals/components/GoalFormDialog';
 import { useGoals } from '@/features/goals/hooks/useGoals';
@@ -83,7 +84,9 @@ export default function GoalsPage() {
         await createMutation.mutateAsync(payload);
       }
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : t('goals.unableToSave'));
+      if (!(error instanceof ApiError && error.code === 'VALIDATION_ERROR')) {
+        setActionError(error instanceof Error ? error.message : t('goals.unableToSave'));
+      }
 
       throw error;
     }

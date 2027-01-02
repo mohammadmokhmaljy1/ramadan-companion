@@ -15,7 +15,6 @@ export function useUpdateGoal() {
 
   return useMutation({
     mutationFn: ({ id, payload }: UpdateGoalVariables) => updateGoal(id, payload),
-
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: goalsQueryKey }),
