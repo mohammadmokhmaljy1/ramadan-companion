@@ -5,6 +5,8 @@ import { getAuthenticatedUser } from './auth.handlers';
 import { api, fail, ok } from './utils';
 import type { WorshipDaySummary, WorshipLog } from '@/features/worship/types';
 
+const MOCK_CURRENT_RAMADAN_DAY = 12;
+
 function errorResponse(status: number, code: string, message: string) {
   const response = fail(status, code, message);
 
@@ -33,7 +35,7 @@ export const worshipHandlers = [
       return errorResponse(403, 'ONBOARDING_REQUIRED', 'Please complete onboarding.');
     }
 
-    const currentRamadanDay = 12;
+    const currentRamadanDay = MOCK_CURRENT_RAMADAN_DAY;
 
     const days: WorshipDaySummary[] = Array.from({ length: currentRamadanDay }, (_, index) => {
       const ramadanDay = index + 1;
@@ -98,7 +100,7 @@ export const worshipHandlers = [
 
     const ramadanDay = Number(params.ramadanDay);
 
-    if (!isValidDay(ramadanDay)) {
+    if (!isValidDay(ramadanDay) || ramadanDay > MOCK_CURRENT_RAMADAN_DAY) {
       return errorResponse(400, 'VALIDATION_ERROR', 'Invalid Ramadan day.');
     }
 
