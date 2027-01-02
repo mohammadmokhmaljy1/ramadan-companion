@@ -179,7 +179,7 @@ export function GoalCard({
           {canAddProgress && (
             <Button
               type="button"
-              onClick={() => onAddProgress(goal, 1)}
+              onClick={() => onAddProgress(goal, goal.todayValue + 1)}
               className="min-h-11 w-full rounded-xl bg-[#238b68] text-sm font-semibold text-white hover:bg-[#2b9c78]"
             >
               <Plus className="size-4" />

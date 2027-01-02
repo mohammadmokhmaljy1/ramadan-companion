@@ -33,7 +33,6 @@ export interface GoalProgressEntry {
   value: number;
 }
 
-export interface GoalDetails {
-  goal: Goal;
+export interface GoalDetails extends Goal {
   progress: GoalProgressEntry[];
 }
