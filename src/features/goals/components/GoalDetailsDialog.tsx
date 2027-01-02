@@ -57,7 +57,7 @@ export function GoalDetailsDialog({ goal, open, onOpenChange }: GoalDetailsDialo
   const progressEntries = details?.progress ?? [];
 
   const maxValue = Math.max(
-    details?.goal.targetValue ?? 0,
+    details?.targetValue ?? 0,
     ...progressEntries.map((entry) => entry.value),
     1,
   );
@@ -81,7 +81,7 @@ export function GoalDetailsDialog({ goal, open, onOpenChange }: GoalDetailsDialo
               <span className="text-sm text-[#a6b8ae]">{t('goals.targetValue')}</span>
 
               <span className="font-semibold text-[#e2be69]">
-                {details.goal.targetValue} {details.goal.unit}
+                {details.targetValue} {details.unit}
               </span>
             </div>
 
@@ -89,7 +89,7 @@ export function GoalDetailsDialog({ goal, open, onOpenChange }: GoalDetailsDialo
               <span className="text-sm text-[#a6b8ae]">{t('goals.totalProgress')}</span>
 
               <span className="font-semibold text-[#f4f0df]">
-                {details.goal.totalValue} {details.goal.unit}
+                {details.totalValue} {details.unit}
               </span>
             </div>
 
@@ -97,13 +97,13 @@ export function GoalDetailsDialog({ goal, open, onOpenChange }: GoalDetailsDialo
               <div
                 className="h-full rounded-full bg-[#d2a747] transition-all"
                 style={{
-                  width: `${Math.min(100, Math.max(0, details.goal.progressPercent))}%`,
+                  width: `${Math.min(100, Math.max(0, details.progressPercent))}%`,
                 }}
               />
             </div>
 
             <p className="mt-2 text-end text-xs text-[#d2a747]">
-              {Math.round(details.goal.progressPercent)}%
+              {Math.round(details.progressPercent)}%
             </p>
           </div>
 
@@ -153,7 +153,7 @@ export function GoalDetailsDialog({ goal, open, onOpenChange }: GoalDetailsDialo
                         </span>
 
                         <span className="text-sm font-semibold text-[#e2be69]">
-                          {entry.value} {details.goal.unit}
+                          {entry.value} {details.unit}
                         </span>
                       </div>
                     ))}

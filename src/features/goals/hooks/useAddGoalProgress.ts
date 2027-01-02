@@ -9,7 +9,7 @@ import { goalsQueryKey } from './useGoals';
 interface AddGoalProgressVariables {
   id: number;
   ramadanDay: number;
-  amount: number;
+  value: number;
   previousProgressPercent: number;
 }
 
@@ -25,9 +25,10 @@ function getQueueKey(id: number, ramadanDay: number) {
   return `${id}:${ramadanDay}`;
 }
 
-function updateCachedProgress(goal: Goal, amount: number): Goal {
-  const todayValue = Math.max(0, goal.todayValue + amount);
-  const totalValue = Math.max(0, goal.totalValue + amount);
+function updateCachedProgress(goal: Goal, value: number): Goal {
+  const difference = value - goal.todayValue;
+  const todayValue = value;
+  const totalValue = Math.max(0, goal.totalValue + difference);
   const currentValue = goal.type === 'DAILY' ? todayValue : totalValue;
 
   return {
@@ -45,7 +46,7 @@ export function useAddGoalProgress() {
   const mutation = useMutation({
     mutationKey: ['goal-progress'],
 
-    mutationFn: async ({ id, ramadanDay, amount }: AddGoalProgressVariables) => {
+    mutationFn: async ({ id, ramadanDay, value }: AddGoalProgressVariables) => {
       const queue = progressQueues.get(getQueueKey(id, ramadanDay));
 
       if (!queue) {
@@ -55,8 +56,6 @@ export function useAddGoalProgress() {
       const currentRequest = queue.tail
         .catch(() => undefined)
         .then(async () => {
-          const value = queue.confirmedValue + amount;
-
           const updatedGoal = await updateGoalProgress(id, ramadanDay, value);
 
           queue.confirmedValue = updatedGoal.todayValue;
@@ -69,13 +68,13 @@ export function useAddGoalProgress() {
       return currentRequest;
     },
 
-    onMutate: async ({ id, amount }) => {
+    onMutate: async ({ id, value }) => {
       await queryClient.cancelQueries({
         queryKey: goalsQueryKey,
       });
 
       queryClient.setQueryData<Goal[]>(goalsQueryKey, (currentGoals) =>
-        currentGoals?.map((goal) => (goal.id === id ? updateCachedProgress(goal, amount) : goal)),
+        currentGoals?.map((goal) => (goal.id === id ? updateCachedProgress(goal, value) : goal)),
       );
     },
 
@@ -89,10 +88,16 @@ export function useAddGoalProgress() {
       }
     },
 
-    onError: (_error, { id, amount }) => {
-      queryClient.setQueryData<Goal[]>(goalsQueryKey, (currentGoals) =>
-        currentGoals?.map((goal) => (goal.id === id ? updateCachedProgress(goal, -amount) : goal)),
-      );
+    onError: (_error, { id, ramadanDay }) => {
+      const queue = progressQueues.get(getQueueKey(id, ramadanDay));
+
+      if (queue) {
+        queryClient.setQueryData<Goal[]>(goalsQueryKey, (currentGoals) =>
+          currentGoals?.map((goal) =>
+            goal.id === id ? updateCachedProgress(goal, queue.confirmedValue) : goal,
+          ),
+        );
+      }
 
       toast.error(t('goals.unableToUpdateProgress'));
     },
@@ -121,7 +126,7 @@ export function useAddGoalProgress() {
     },
   });
 
-  const addProgress = (id: number, ramadanDay: number, amount: number) => {
+  const addProgress = (id: number, ramadanDay: number, value: number) => {
     const goal = queryClient.getQueryData<Goal[]>(goalsQueryKey)?.find((item) => item.id === id);
 
     if (
@@ -129,8 +134,8 @@ export function useAddGoalProgress() {
       !Number.isInteger(ramadanDay) ||
       ramadanDay < 1 ||
       ramadanDay > 30 ||
-      !Number.isFinite(amount) ||
-      amount <= 0
+      !Number.isFinite(value) ||
+      value <= 0
     ) {
       return;
     }
@@ -154,7 +159,7 @@ export function useAddGoalProgress() {
     mutation.mutate({
       id,
       ramadanDay,
-      amount,
+      value,
       previousProgressPercent: goal.progressPercent,
     });
   };

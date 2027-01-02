@@ -70,7 +70,7 @@ export const goalsHandlers = [
 
     return HttpResponse.json(
       ok({
-        goal,
+        ...goal,
         progress: getMockGoalProgress(user.id, goalId),
       }),
     );
